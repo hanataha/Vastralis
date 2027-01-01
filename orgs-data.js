@@ -1314,7 +1314,7 @@ window.VASTRALIS_ORGS = {
    "short": "Gate Rats",
    "kind": "Smugglers",
    "color": "#fb923c",
-   "emblem": null,
+   "emblem": "assets/emblems/gate-rats.webp",
    "leader": "Decentralized Captains",
    "founded": "Neon Reach, c. 50 KRR, when dock crews learned to use forgotten Lattice maintenance tunnels.",
    "hq": "Andaris › Amber Drift › Redline › Redline Docks › Sector 3, Overclock Row (favored meeting hub, not a formal capital)",
@@ -1408,7 +1408,7 @@ window.VASTRALIS_ORGS = {
    "short": "Hollow Court",
    "kind": "Corrupt Elite Cabal",
    "color": "#c4b5fd",
-   "emblem": null,
+   "emblem": "assets/emblems/hollow-court.webp",
    "leader": "Masked Noble Cabal",
    "founded": "Neon Reach, c. 180 KRR, when nobles, senators and corporate officers began meeting off the record to rig contracts and wars.",
    "hq": "Solis-Aurelia › Gilded Spiral › Masque-Orbit › Veiled Regalia (rotating luxury yacht) › Sector 1, Mirror Salon",
@@ -1502,7 +1502,7 @@ window.VASTRALIS_ORGS = {
    "short": "Red Nebula",
    "kind": "Narcotics Cartel",
    "color": "#f43f5e",
-   "emblem": null,
+   "emblem": "assets/emblems/red-nebula.webp",
    "leader": "Chemist-Lord Orlov",
    "founded": "Neon Reach, c. 300 KRR, when fringe chemists stabilized Glow enough to sell it on the street.",
    "hq": "Umbral Veil › Drift-Shroud › Velvet-3 › Velvet Station › Sector 6, Crimson Lab Ring",
@@ -1596,7 +1596,7 @@ window.VASTRALIS_ORGS = {
    "short": "Ghost Fleet",
    "kind": "Deserter Armada",
    "color": "#67e8f9",
-   "emblem": null,
+   "emblem": "assets/emblems/ghost-fleet.webp",
    "leader": "Rogue Commodores",
    "founded": "End of the Twin-Flame War, c. -1,190 KRR, when warships deserted rather than surrender or disarm.",
    "hq": "Pyre-Vyrm › Ashen Rift › Twin-Flame Wreckage › Graveyard of Stars › Sector 7, Dreadnought Drift",
@@ -1690,7 +1690,7 @@ window.VASTRALIS_ORGS = {
    "short": "Nullmark",
    "kind": "Hacker Collective",
    "color": "#a3e635",
-   "emblem": null,
+   "emblem": "assets/emblems/nullmark.webp",
    "leader": "Collective Handle \"0xVoid\"",
    "founded": "Neon Reach, c. 340 KRR, from Moth-Weaver and Synthetic net-circles protesting sealed noble ledgers.",
    "hq": "Null-Lattice Rim › Dark Relay › Null-Node › Drift Archive › Sector 0, Quiet Stack (a holonet dark-node, physically unlisted)",
@@ -1784,7 +1784,7 @@ window.VASTRALIS_ORGS = {
    "short": "Void Reavers",
    "kind": "Monster Cult Raiders",
    "color": "#7c3aed",
-   "emblem": null,
+   "emblem": "assets/emblems/void-reavers.webp",
    "leader": "Prophet Kaelen",
    "founded": "Neon Reach, c. 390 KRR, after frontier survivors began worshipping Galaxy-class space monsters.",
    "hq": "Wildreach Expanse › Maw Verge › Outer Maw › Reaver Shrine-Hulk › Sector 3, Maw Chapel",
@@ -2469,6 +2469,68 @@ window.VASTRALIS_ORGS = {
    "id": "axiom",
    "name": "Axiom Collective",
    "emblem": "assets/emblems/axiom.webp"
+  }
+ ],
+ "families": [
+  {
+   "id": "house-aurelian",
+   "name": "House Aurelian",
+   "power": "aurelian",
+   "emblem": "assets/emblems/house-aurelian.webp"
+  },
+  {
+   "id": "house-valcrest",
+   "name": "House Valcrest",
+   "power": "aurelian",
+   "emblem": "assets/emblems/house-valcrest.webp"
+  },
+  {
+   "id": "house-seraphine",
+   "name": "House Seraphine",
+   "power": "aurelian",
+   "emblem": "assets/emblems/house-seraphine.webp"
+  },
+  {
+   "id": "house-vaelith",
+   "name": "The Vaelith Line",
+   "power": "sylvaran",
+   "emblem": "assets/emblems/house-vaelith.webp"
+  },
+  {
+   "id": "house-okoro-vance",
+   "name": "Okoro-Vance Family",
+   "power": "federation",
+   "emblem": "assets/emblems/house-okoro-vance.webp"
+  },
+  {
+   "id": "house-vyrmhart",
+   "name": "Clan Vyrmhart",
+   "power": "vyrm",
+   "emblem": "assets/emblems/house-vyrmhart.webp"
+  },
+  {
+   "id": "house-marrow",
+   "name": "The Marrow Family",
+   "power": "federation",
+   "emblem": "assets/emblems/house-marrow.webp"
+  },
+  {
+   "id": "house-kessari",
+   "name": "House Kessari",
+   "power": "kessari",
+   "emblem": "assets/emblems/house-kessari.webp"
+  },
+  {
+   "id": "house-tenebris",
+   "name": "The Tenebris Family",
+   "power": "noctis",
+   "emblem": "assets/emblems/house-tenebris.webp"
+  },
+  {
+   "id": "house-rook",
+   "name": "The Rook Family",
+   "power": "",
+   "emblem": "assets/emblems/house-rook.webp"
   }
  ]
 };

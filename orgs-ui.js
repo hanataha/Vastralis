@@ -224,7 +224,8 @@
     const groups = [
       ["Great Powers", O.powers.map(p => ({ name: p.name, emblem: p.emblem, href: "#/powers" }))],
       ["Guilds", O.orgs.filter(o => o.type === "guild").map(o => ({ name: o.name, emblem: emblemSrc(o), href: "#/guilds/" + o.id, pending: !o.emblem }))],
-      ["Criminal Groups", O.orgs.filter(o => o.type === "criminal").map(o => ({ name: o.name, emblem: emblemSrc(o), href: "#/guilds/" + o.id, pending: !o.emblem }))]
+      ["Criminal Groups", O.orgs.filter(o => o.type === "criminal").map(o => ({ name: o.name, emblem: emblemSrc(o), href: "#/guilds/" + o.id, pending: !o.emblem }))],
+      ["Families", O.families.map(f => ({ name: f.name, emblem: f.emblem, href: "#/families/" + f.id }))]
     ];
     content.innerHTML = groups.map(([title, items]) => '<h3 class="sub-title org-sub">' + title + '</h3><div class="emblem-grid">' + items.map(it => '<a class="emblem-tile" href="' + it.href + '"><img src="' + it.emblem + '" alt="' + esc(it.name) + ' emblem" loading="lazy" /><span>' + esc(it.name) + "</span>" + (it.pending ? '<small>Emblem pending</small>' : "") + "</a>").join("") + "</div>").join("");
   }

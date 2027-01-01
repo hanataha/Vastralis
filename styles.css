@@ -1111,3 +1111,12 @@ main#app-main {
   .emblem-grid { grid-template-columns: repeat(5, 1fr); }
   .rg-wrap svg { max-width: 620px; margin: 0 auto; }
 }
+
+/* Family emblems */
+.family-inline { display: inline-block; width: 20px; height: 20px; object-fit: cover; vertical-align: -5px; margin-right: 4px; border-radius: 4px; background: #05070e; }
+.emblem.emblem-power.family-figure { width: 42px; height: 42px; border-radius: 9px; }
+.family-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.family-chips-label { font-size: 12px; color: var(--muted); }
+.family-chip { display: inline-flex; align-items: center; gap: 2px; padding: 3px 9px 3px 3px; border: 1px solid var(--border); border-radius: 999px; color: var(--text); text-decoration: none; font-size: 12px; }
+.family-chip .family-inline { width: 26px; height: 26px; }
+.family-highlight { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber); }
