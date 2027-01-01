@@ -1177,8 +1177,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Dock Vent-Leech (larger)"
    ],
-   "img": "assets/monsters/vent-leech.webp",
-   "art": false,
+   "img": "assets/monsters/vent-leech.webp?v=3",
+   "art": true,
    "habitatGroups": [
     "docks",
     "stellar"
@@ -1249,8 +1249,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Scrap-Queen Moth"
    ],
-   "img": "assets/monsters/rust-moth.webp",
-   "art": false,
+   "img": "assets/monsters/rust-moth.webp?v=3",
+   "art": true,
    "habitatGroups": [
     "docks",
     "wrecks"
@@ -1322,8 +1322,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Relay Static-Flea"
    ],
-   "img": "assets/monsters/static-flea.webp",
-   "art": false,
+   "img": "assets/monsters/static-flea.webp?v=3",
+   "art": true,
    "habitatGroups": [
     "docks"
    ],
@@ -1403,8 +1403,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Lumina Barnacle Cluster"
    ],
-   "img": "assets/monsters/glow-barnacle.webp",
-   "art": false,
+   "img": "assets/monsters/glow-barnacle.webp?v=3",
+   "art": true,
    "habitatGroups": [
     "docks",
     "belts"
@@ -1485,8 +1485,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Conduit Wire-Viper"
    ],
-   "img": "assets/monsters/wire-viper.webp",
-   "art": false,
+   "img": "assets/monsters/wire-viper.webp?v=3",
+   "art": true,
    "habitatGroups": [
     "docks",
     "wrecks"
@@ -1557,8 +1557,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Ring Dust-Skimmer"
    ],
-   "img": "assets/monsters/dust-skimmer.webp",
-   "art": false,
+   "img": "assets/monsters/dust-skimmer.webp?v=3",
+   "art": true,
    "habitatGroups": [
     "lanes",
     "belts",
@@ -1631,8 +1631,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Pyre Cinder-Tick"
    ],
-   "img": "assets/monsters/cinder-tick.webp",
-   "art": false,
+   "img": "assets/monsters/cinder-tick.webp?v=3",
+   "art": true,
    "habitatGroups": [
     "worlds"
    ],
@@ -1705,8 +1705,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Twin Lumen-Wisp"
    ],
-   "img": "assets/monsters/lumen-wisp.webp",
-   "art": false,
+   "img": "assets/monsters/lumen-wisp.webp?v=3",
+   "art": true,
    "habitatGroups": [
     "lanes",
     "nebulae"
@@ -1784,8 +1784,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Vault Cargo-Mimic"
    ],
-   "img": "assets/monsters/cargo-mimic.webp",
-   "art": false,
+   "img": "assets/monsters/cargo-mimic.webp?v=3",
+   "art": true,
    "habitatGroups": [
     "docks",
     "lanes"
@@ -1857,8 +1857,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Quartz Shard-Bat"
    ],
-   "img": "assets/monsters/shard-bat.webp",
-   "art": false,
+   "img": "assets/monsters/shard-bat.webp?v=3",
+   "art": true,
    "habitatGroups": [
     "belts"
    ],
@@ -1929,8 +1929,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Void-Hound Pack Alpha"
    ],
-   "img": "assets/monsters/void-hound.webp",
-   "art": false,
+   "img": "assets/monsters/void-hound.webp?v=3",
+   "art": true,
    "habitatGroups": [
     "lanes",
     "deep"
@@ -2011,8 +2011,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Forge Slag-Crab"
    ],
-   "img": "assets/monsters/slag-crab.webp",
-   "art": false,
+   "img": "assets/monsters/slag-crab.webp?v=3",
+   "art": true,
    "habitatGroups": [
     "wrecks",
     "belts",
@@ -2155,8 +2155,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Gloom-Mantis Queen"
    ],
-   "img": "assets/monsters/gloom-mantis.webp",
-   "art": false,
+   "img": "assets/monsters/gloom-mantis.webp?v=3",
+   "art": true,
    "habitatGroups": [
     "nebulae"
    ],
@@ -2226,8 +2226,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Crucible Pyre-Raptor"
    ],
-   "img": "assets/monsters/pyre-raptor.webp",
-   "art": false,
+   "img": "assets/monsters/pyre-raptor.webp?v=3",
+   "art": true,
    "habitatGroups": [
     "worlds"
    ],
@@ -2298,8 +2298,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Shattered Star-Scorpion"
    ],
-   "img": "assets/monsters/star-scorpion.webp",
-   "art": false,
+   "img": "assets/monsters/star-scorpion.webp?v=3",
+   "art": true,
    "habitatGroups": [
     "belts",
     "worlds"
@@ -3257,8 +3257,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Janitor Sprite"
    ],
-   "img": "assets/monsters/dock-sprite.webp",
-   "art": false,
+   "img": "assets/monsters/dock-sprite.webp?v=3",
+   "art": true,
    "habitatGroups": [
     "docks",
     "belts"
@@ -3326,8 +3326,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Glow Sump-Slug"
    ],
-   "img": "assets/monsters/sump-slug.webp",
-   "art": false,
+   "img": "assets/monsters/sump-slug.webp?v=3",
+   "art": true,
    "habitatGroups": [
     "docks"
    ],
@@ -3395,8 +3395,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Bloom Pollen-Wisp"
    ],
-   "img": "assets/monsters/pollen-wisp.webp",
-   "art": false,
+   "img": "assets/monsters/pollen-wisp.webp?v=3",
+   "art": true,
    "habitatGroups": [
     "stellar",
     "worlds"
@@ -3467,8 +3467,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Twin Beacon-Crab"
    ],
-   "img": "assets/monsters/beacon-crab.webp",
-   "art": false,
+   "img": "assets/monsters/beacon-crab.webp?v=3",
+   "art": true,
    "habitatGroups": [
     "docks",
     "lanes"
@@ -3536,8 +3536,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Crucible Ash-Newt"
    ],
-   "img": "assets/monsters/ash-newt.webp",
-   "art": false,
+   "img": "assets/monsters/ash-newt.webp?v=3",
+   "art": true,
    "habitatGroups": [
     "worlds"
    ],
@@ -3604,8 +3604,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Comet Ice-Tick"
    ],
-   "img": "assets/monsters/ice-tick.webp",
-   "art": false,
+   "img": "assets/monsters/ice-tick.webp?v=3",
+   "art": true,
    "habitatGroups": [
     "belts",
     "worlds"
@@ -3673,8 +3673,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Choir Glass-Cricket"
    ],
-   "img": "assets/monsters/glass-cricket.webp",
-   "art": false,
+   "img": "assets/monsters/glass-cricket.webp?v=3",
+   "art": true,
    "habitatGroups": [
     "belts",
     "worlds"
@@ -3752,8 +3752,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Grid Conduit-Eel"
    ],
-   "img": "assets/monsters/conduit-eel-juvenile.webp",
-   "art": false,
+   "img": "assets/monsters/conduit-eel-juvenile.webp?v=3",
+   "art": true,
    "habitatGroups": [
     "docks"
    ],
@@ -3820,8 +3820,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Halo Mirror-Crab"
    ],
-   "img": "assets/monsters/mirror-crab.webp",
-   "art": false,
+   "img": "assets/monsters/mirror-crab.webp?v=3",
+   "art": true,
    "habitatGroups": [
     "belts"
    ],
