@@ -210,7 +210,7 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Queen-brood mites (larger, D-rank individuals)"
    ],
-   "img": "assets/monsters/hull-mite-swarm.webp",
+   "img": "assets/monsters/hull-mite-swarm.webp?v=2",
    "art": true,
    "habitatGroups": [
     "docks",
@@ -2084,7 +2084,7 @@ window.VASTRALIS_MONSTERS = {
     "Storm Pulse-Eel"
    ],
    "img": "assets/monsters/pulse-eel.webp",
-   "art": false,
+   "art": true,
    "habitatGroups": [
     "stellar",
     "worlds"
@@ -2374,7 +2374,7 @@ window.VASTRALIS_MONSTERS = {
     "Rift-Maw Elder"
    ],
    "img": "assets/monsters/rift-maw-shark.webp",
-   "art": false,
+   "art": true,
    "habitatGroups": [
     "lanes"
    ],
@@ -2447,7 +2447,7 @@ window.VASTRALIS_MONSTERS = {
     "Halo Frost-Wraith"
    ],
    "img": "assets/monsters/frost-wraith.webp",
-   "art": false,
+   "art": true,
    "habitatGroups": [
     "belts",
     "deep"
@@ -2530,7 +2530,7 @@ window.VASTRALIS_MONSTERS = {
     "Ruin Aegis-Beetle"
    ],
    "img": "assets/monsters/aegis-beetle.webp",
-   "art": false,
+   "art": true,
    "habitatGroups": [
     "ruins",
     "deep"
@@ -2602,7 +2602,7 @@ window.VASTRALIS_MONSTERS = {
     "Choir Siren-Jelly"
    ],
    "img": "assets/monsters/siren-jelly.webp",
-   "art": false,
+   "art": true,
    "habitatGroups": [
     "lanes",
     "deep"
@@ -4937,7 +4937,7 @@ window.VASTRALIS_MONSTERS = {
     "Silent Gate Warden"
    ],
    "img": "assets/monsters/gate-warden-husk.webp",
-   "art": false,
+   "art": true,
    "habitatGroups": [
     "lanes",
     "ruins"
@@ -5007,7 +5007,7 @@ window.VASTRALIS_MONSTERS = {
     "Umbral Night-Bloom"
    ],
    "img": "assets/monsters/night-bloom-horror.webp",
-   "art": false,
+   "art": true,
    "habitatGroups": [
     "nebulae",
     "worlds"
@@ -5075,7 +5075,7 @@ window.VASTRALIS_MONSTERS = {
     "Crucible Ember-Colossus"
    ],
    "img": "assets/monsters/ember-colossus.webp",
-   "art": false,
+   "art": true,
    "habitatGroups": [
     "worlds"
    ],
@@ -5142,7 +5142,7 @@ window.VASTRALIS_MONSTERS = {
     "Twin Phase-Lynx"
    ],
    "img": "assets/monsters/phase-lynx.webp",
-   "art": false,
+   "art": true,
    "habitatGroups": [
     "ruins",
     "deep"
@@ -5357,7 +5357,7 @@ window.VASTRALIS_MONSTERS = {
     "Wandering Cathedral"
    ],
    "img": "assets/monsters/drift-cathedral.webp",
-   "art": false,
+   "art": true,
    "habitatGroups": [
     "docks"
    ],
@@ -5426,7 +5426,7 @@ window.VASTRALIS_MONSTERS = {
     "Elder Heartwood"
    ],
    "img": "assets/monsters/heartwood-titan.webp",
-   "art": false,
+   "art": true,
    "habitatGroups": [
     "belts",
     "worlds"
@@ -5495,7 +5495,7 @@ window.VASTRALIS_MONSTERS = {
     "Deep Abyss-Choir"
    ],
    "img": "assets/monsters/abyss-choir.webp",
-   "art": false,
+   "art": true,
    "habitatGroups": [
     "deep"
    ],
@@ -5573,7 +5573,7 @@ window.VASTRALIS_MONSTERS = {
     "Anvil Forge-Colossus"
    ],
    "img": "assets/monsters/forge-colossus.webp",
-   "art": false,
+   "art": true,
    "habitatGroups": [
     "wrecks",
     "worlds"
@@ -5642,7 +5642,7 @@ window.VASTRALIS_MONSTERS = {
     "Gate Warden Prime"
    ],
    "img": "assets/monsters/silent-gate-warden.webp",
-   "art": false,
+   "art": true,
    "habitatGroups": [
     "lanes"
    ],
@@ -5709,7 +5709,7 @@ window.VASTRALIS_MONSTERS = {
     "Brood-Ark Queen"
    ],
    "img": "assets/monsters/brood-ark.webp",
-   "art": false,
+   "art": true,
    "habitatGroups": [
     "lanes",
     "maw"
@@ -5778,7 +5778,7 @@ window.VASTRALIS_MONSTERS = {
     "Maw-Harvester Elder"
    ],
    "img": "assets/monsters/maw-harvester.webp",
-   "art": false,
+   "art": true,
    "habitatGroups": [
     "lanes",
     "maw"
@@ -5848,7 +5848,7 @@ window.VASTRALIS_MONSTERS = {
     "Halo Ring-Serpent"
    ],
    "img": "assets/monsters/ring-serpent.webp",
-   "art": false,
+   "art": true,
    "habitatGroups": [
     "docks",
     "lanes",
@@ -5919,7 +5919,7 @@ window.VASTRALIS_MONSTERS = {
     "Radiant Crown-Phoenix"
    ],
    "img": "assets/monsters/crown-phoenix.webp",
-   "art": false,
+   "art": true,
    "habitatGroups": [
     "stellar"
    ],
@@ -5985,7 +5985,7 @@ window.VASTRALIS_MONSTERS = {
     "Elder World-Root"
    ],
    "img": "assets/monsters/world-root.webp",
-   "art": false,
+   "art": true,
    "habitatGroups": [
     "worlds"
    ],
@@ -6052,7 +6052,7 @@ window.VASTRALIS_MONSTERS = {
     "Ocean-Mother's Brood"
    ],
    "img": "assets/monsters/ocean-mother.webp",
-   "art": false,
+   "art": true,
    "habitatGroups": [
     "worlds",
     "deep"
@@ -6120,7 +6120,7 @@ window.VASTRALIS_MONSTERS = {
     "Lattice-Eater Brood"
    ],
    "img": "assets/monsters/lattice-eater.webp",
-   "art": false,
+   "art": true,
    "habitatGroups": [
     "lanes",
     "belts"
@@ -6183,7 +6183,7 @@ window.VASTRALIS_MONSTERS = {
    "lore": "Precursor scholars debate whether it is alive.",
    "variants": [],
    "img": "assets/monsters/dreaming-gate.webp",
-   "art": false,
+   "art": true,
    "habitatGroups": [
     "lanes",
     "ruins"
@@ -6237,7 +6237,7 @@ window.VASTRALIS_MONSTERS = {
    "lore": "Mentioned only in sealed Tenebris vaults.",
    "variants": [],
    "img": "assets/monsters/hyperabyss-shepherd.webp",
-   "art": false,
+   "art": true,
    "habitatGroups": [
     "deep"
    ],
