@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Vastralis (浩瀚星界) — Interactive Spacepunk Archive</title>
+  <meta name="description" content="Interactive spacepunk World Bible for Vastralis, a multi-galaxy world inside the Eon Saga Hyperabyss." />
+  <meta name="theme-color" content="#05070e" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305070e'/%3E%3Cpath d='M32 10L54 32L32 54L10 32Z' fill='none' stroke='%2300f0ff' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23ff2a9d'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@400;600&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="bg-starfield" aria-hidden="true"></canvas>
+
+  <!-- Shared Eon Saga bar -->
+  <div class="saga-bar" role="navigation" aria-label="Eon Saga sites">
+    <div class="container saga-bar-in">
+      <span class="saga-bar-name"><span aria-hidden="true">✦</span> Eon Saga</span>
+      <div class="saga-bar-links">
+        <a href="https://hanataha.github.io/Nox-Omniarch/">Atlas <small>· Cosmos</small></a>
+        <a href="https://hanataha.github.io/eon-chronicles/">Chronicles <small>· Cast</small></a>
+        <a href="./" class="on" aria-current="page">Vastralis <small>· Spacepunk</small></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Desktop top nav -->
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <a href="#/" class="brand">
+        <span class="brand-glyph">◈</span>
+        <span>VASTRALIS</span>
+        <span class="brand-cn">浩瀚星界</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#/" data-nav="home">Home</a>
+        <a href="#/starmap" data-nav="starmap">Star-Map</a>
+        <a href="#/powers" data-nav="powers">Powers</a>
+        <a href="#/families" data-nav="families">Families</a>
+        <a href="#/races" data-nav="races">Races</a>
+        <a href="#/bestiary" data-nav="bestiary">Bestiary</a>
+        <a href="#/ranks" data-nav="ranks">Ranks &amp; Tech</a>
+        <a href="#/ships" data-nav="ships">Ships</a>
+        <a href="#/guilds" data-nav="guilds">Guilds</a>
+        <a href="#/figures" data-nav="figures">Figures</a>
+        <a href="#/archive" data-nav="archive">Archive</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="app-main">
+    <!-- HOME -->
+    <section class="view" data-view="home" id="view-home">
+      <div class="container hero-box">
+        <div class="hud-badge">HYPERABYSS REALITY // KNOWN REACH · 418 KRR</div>
+        <h1 class="hero-title">VASTRALIS</h1>
+        <p class="hero-cn">浩瀚星界 · THE VAST</p>
+        <p class="hero-lead">
+          Countless galaxies drifting inside the Hyperabyss. Personal skiffs crowd neon orbital lanes like cars, multi-galaxy empires clash over Lattice jump-gates, and a dead Precursor arch has just awakened on the outer rim.
+        </p>
+        <div class="hero-actions">
+          <a href="#/starmap" class="btn btn-cyan">Open Star-Map Explorer ◈</a>
+          <a href="#/powers" class="btn btn-magenta">10 Great Powers</a>
+          <a href="#/ranks" class="btn btn-ghost">F → Beyond Scale</a>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card"><strong>∞</strong><span>Galaxies</span></div>
+          <div class="stat-card"><strong>9</strong><span>Known Reach</span></div>
+          <div class="stat-card"><strong>13</strong><span>Power Ranks</span></div>
+          <div class="stat-card"><strong>VII</strong><span>Tech Grades</span></div>
+        </div>
+      </div>
+
+      <div class="container section-block">
+        <h2 class="sec-title">Explore the Archive</h2>
+        <div class="tile-grid">
+          <a href="#/starmap" class="nav-tile"><span class="tile-k">01</span><strong>Star-Map Explorer</strong><small>Galaxy › Region › System › Planet › Sector</small></a>
+          <a href="#/powers" class="nav-tile"><span class="tile-k">02</span><strong>10 Great Powers</strong><small>Faction compare &amp; relations web</small></a>
+          <a href="#/families" class="nav-tile"><span class="tile-k">03</span><strong>10 Families</strong><small>Dynasties, assets &amp; secrets</small></a>
+          <a href="#/races" class="nav-tile"><span class="tile-k">04</span><strong>Races &amp; Ecology</strong><small>16 species, flora &amp; fauna</small></a>
+          <a href="#/bestiary" class="nav-tile"><span class="tile-k">05</span><strong>Monster Bestiary</strong><small>14 space monsters · F to Galaxy</small></a>
+          <a href="#/ranks" class="nav-tile"><span class="tile-k">06</span><strong>Ranks &amp; Tech</strong><small>Universal scale, paths &amp; Grade I–VII</small></a>
+          <a href="#/ships" class="nav-tile"><span class="tile-k">07</span><strong>Ship Classes</strong><small>Skiff to Titan size comparison</small></a>
+          <a href="#/guilds" class="nav-tile"><span class="tile-k">08</span><strong>Guilds &amp; Underworld</strong><small>10 guilds, economy &amp; 10 syndicates</small></a>
+          <a href="#/figures" class="nav-tile"><span class="tile-k">09</span><strong>Notable Figures</strong><small>24 rulers, hunters &amp; legends</small></a>
+          <a href="#/archive" class="nav-tile"><span class="tile-k">10</span><strong>Glossary &amp; Canon</strong><small>Searchable terms, eras &amp; log</small></a>
+        </div>
+      </div>
+
+      <div class="container section-block">
+        <h2 class="sec-title">Current Crisis &amp; Story Hooks</h2>
+        <div id="home-hooks" class="card-grid"></div>
+      </div>
+    </section>
+
+    <!-- STAR-MAP EXPLORER -->
+    <section class="view view-starmap" data-view="starmap" id="view-starmap">
+      <div class="map-shell">
+        <canvas id="starmap-canvas"></canvas>
+
+        <div class="map-topbar">
+          <div class="map-breadcrumbs" id="map-breadcrumbs"></div>
+          <div class="map-controls">
+            <button type="button" class="hud-btn" id="map-up" title="Zoom up one level">↑ Up</button>
+            <button type="button" class="hud-btn" id="map-zoom-in" title="Zoom in">+</button>
+            <button type="button" class="hud-btn" id="map-zoom-out" title="Zoom out">−</button>
+            <button type="button" class="hud-btn" id="map-reset" title="Reset view">⟲</button>
+            <button type="button" class="hud-btn hud-btn-accent" id="map-lore-toggle">Lore</button>
+          </div>
+        </div>
+
+        <!-- Closable Lore Overlay -->
+        <aside class="map-overlay map-lore-panel" id="map-lore-panel" aria-label="Star-Map Lore">
+          <div class="overlay-head">
+            <span class="overlay-kicker">ADDRESS HIERARCHY // LATTICE HUD</span>
+            <button type="button" class="close-x" id="map-lore-close" aria-label="Close lore panel">×</button>
+          </div>
+          <p class="overlay-text">
+            Drag to pan, pinch or scroll to zoom. Tap any glowing node to inspect its registry data, or tap <strong>Drill Down</strong> to descend from <em>Galaxy › Region › Star System › Planet › Sector</em>.
+          </p>
+          <p class="overlay-sub">
+            Only the 9 Lattice-linked galaxies of the <strong>Known Reach</strong> are charted here—countless unmapped galaxies drift beyond.
+          </p>
+        </aside>
+
+        <!-- Closable Node HUD Inspector -->
+        <aside class="map-overlay map-hud-panel hidden" id="map-hud-panel" aria-label="Selected Location HUD">
+          <div class="overlay-head">
+            <span class="overlay-kicker" id="hud-level-tag">GALAXY</span>
+            <button type="button" class="close-x" id="map-hud-close" aria-label="Close inspector">×</button>
+          </div>
+          <h3 id="hud-title" class="hud-title"></h3>
+          <div id="hud-address" class="hud-address"></div>
+          <div id="hud-badges" class="badge-row"></div>
+          <p id="hud-desc" class="overlay-text"></p>
+          <div id="hud-meta" class="hud-meta"></div>
+          <div class="hud-actions" id="hud-actions"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- POWERS -->
+    <section class="view" data-view="powers" id="view-powers">
+      <div class="container page-pad">
+        <div class="page-head">
+          <span class="hud-badge">GEOPOLITICS // KNOWN REACH</span>
+          <h2>The 10 Great Powers</h2>
+          <p>Countless empires and kingdoms rise and fall daily across Vastralis. These ten dominate the Lattice-linked Known Reach.</p>
+        </div>
+
+        <div class="panel-box">
+          <h3 class="sub-title">Diplomatic Relations Web</h3>
+          <p class="muted-note">Tap any power node to highlight its alliances, trade partnerships, and rivalries.</p>
+          <div id="relations-web" class="relations-wrap"></div>
+          <div id="relations-detail" class="relations-detail">Tap a power above to inspect its diplomatic stance.</div>
+        </div>
+
+        <div class="panel-box">
+          <h3 class="sub-title">Faction Comparison</h3>
+          <div class="compare-pickers">
+            <select id="cmp-a" aria-label="Select first power"></select>
+            <span class="vs-pill">VS</span>
+            <select id="cmp-b" aria-label="Select second power"></select>
+          </div>
+          <div id="compare-output" class="compare-grid"></div>
+        </div>
+
+        <div id="powers-list" class="card-grid"></div>
+      </div>
+    </section>
+
+    <!-- FAMILIES -->
+    <section class="view" data-view="families" id="view-families">
+      <div class="container page-pad">
+        <div class="page-head">
+          <span class="hud-badge">DYNASTIES // BLOODLINES &amp; LEDGERS</span>
+          <h2>10 Influential Families</h2>
+          <p>Noble houses, corporate dynasties, and crime bloodlines whose decisions tilt entire galaxies. Tap <em>Reveal Secret</em> on any dossier.</p>
+        </div>
+        <div id="families-list" class="card-grid"></div>
+      </div>
+    </section>
+
+    <!-- RACES -->
+    <section class="view" data-view="races" id="view-races">
+      <div class="container page-pad">
+        <div class="page-head">
+          <span class="hud-badge">XENOBIOLOGY // 16 SPECIES</span>
+          <h2>Races, Flora &amp; Fauna</h2>
+          <p>An anime-style cosmos where star-elves, dragonkin, beastkin, forge-dwarves, synthetics, and humans share orbital lanes.</p>
+        </div>
+        <input type="search" id="race-search" class="hud-input" placeholder="Filter races by name, homeworld, or innate power..." />
+        <div id="races-list" class="card-grid"></div>
+        <h3 class="sub-title mt-lg">Notable Flora &amp; Planetary Fauna</h3>
+        <div id="flora-list" class="card-grid"></div>
+      </div>
+    </section>
+
+    <!-- BESTIARY -->
+    <section class="view" data-view="bestiary" id="view-bestiary">
+      <div class="container page-pad">
+        <div class="page-head">
+          <span class="hud-badge">HUNTERS' LODGE // VOID THREATS</span>
+          <h2>Space-Monster Bestiary</h2>
+          <p>Rated on the Universal Rank Standard from F-rank dock pests to Galaxy-class Void Leviathans.</p>
+        </div>
+        <div id="bestiary-filters" class="pill-bar"></div>
+        <div id="bestiary-list" class="card-grid"></div>
+      </div>
+    </section>
+
+    <!-- RANKS & TECH -->
+    <section class="view" data-view="ranks" id="view-ranks">
+      <div class="container page-pad">
+        <div class="page-head">
+          <span class="hud-badge">SCHOLARIUM OF FLUX // UNIVERSAL STANDARD</span>
+          <h2>Power Ranks &amp; Tech Grades</h2>
+          <p>One universal 13-tier scale (F → Beyond) measures every Flux user, mage, cultivator, cyborg, and space monster. Tap any tier to inspect who sits there.</p>
+        </div>
+
+        <div class="panel-box">
+          <h3 class="sub-title">Interactive Universal Rank Scale</h3>
+          <div id="rank-ladder" class="rank-ladder"></div>
+          <div id="rank-inspector" class="rank-inspector"></div>
+        </div>
+
+        <h3 class="sub-title mt-lg">Major Power Paths</h3>
+        <div id="paths-list" class="card-grid"></div>
+
+        <h3 class="sub-title mt-lg">Technology Grades (Oldest → Newest)</h3>
+        <div id="tech-timeline" class="timeline-list"></div>
+      </div>
+    </section>
+
+    <!-- SHIPS -->
+    <section class="view" data-view="ships" id="view-ships">
+      <div class="container page-pad">
+        <div class="page-head">
+          <span class="hud-badge">SHIPWRIGHTS' CONSORTIUM // HULL REGISTRY</span>
+          <h2>Ship Classes &amp; Size Comparison</h2>
+          <p>Spaceships are as common as cars—from 14-meter commuter skiffs to 65-kilometer Titans and World-Arks.</p>
+        </div>
+        <div class="panel-box">
+          <div class="row-between">
+            <h3 class="sub-title">Hull Length Comparison</h3>
+            <span class="mono-tag">Logarithmic Visual Scale</span>
+          </div>
+          <div id="ship-scale" class="ship-scale"></div>
+        </div>
+        <div id="ships-list" class="card-grid mt-md"></div>
+      </div>
+    </section>
+
+    <!-- GUILDS & UNDERWORLD -->
+    <section class="view" data-view="guilds" id="view-guilds">
+      <div class="container page-pad">
+        <div class="page-head">
+          <span class="hud-badge">CONTRACTS, CREDITS &amp; BLACK WORLDS</span>
+          <h2>Guilds &amp; Underworld</h2>
+          <p>Neutral guilds bind the Known Reach together with Astral Credits and F-to-Galaxy mercenary contracts—while ten feared syndicates rule the shadows.</p>
+        </div>
+        <div class="seg-tabs" role="tablist">
+          <button type="button" class="seg-btn active" data-guild-tab="guilds">10 Great Guilds</button>
+          <button type="button" class="seg-btn" data-guild-tab="criminals">10 Criminal Groups</button>
+          <button type="button" class="seg-btn" data-guild-tab="economy">Economy &amp; Law</button>
+        </div>
+        <div id="guilds-content"></div>
+      </div>
+    </section>
+
+    <!-- NOTABLE FIGURES -->
+    <section class="view" data-view="figures" id="view-figures">
+      <div class="container page-pad">
+        <div class="page-head">
+          <span class="hud-badge">DOSSIERS // 24 NAMED FIGURES</span>
+          <h2>Notable Figures</h2>
+          <p>Sovereigns, Archdukes, Guildmasters, and crime lords shaping the Silent Gate era.</p>
+        </div>
+        <div class="filter-row">
+          <input type="search" id="figure-search" class="hud-input" placeholder="Search name, faction, or power path..." />
+          <select id="figure-rank-filter" class="hud-select" aria-label="Filter by rank">
+            <option value="all">All Ranks</option>
+          </select>
+        </div>
+        <div id="figures-list" class="card-grid"></div>
+      </div>
+    </section>
+
+    <!-- ARCHIVE: GLOSSARY, ERAS, CANON LOG -->
+    <section class="view" data-view="archive" id="view-archive">
+      <div class="container page-pad">
+        <div class="page-head">
+          <span class="hud-badge">WORLD BIBLE // ARCHIVE &amp; CONTINUITY</span>
+          <h2>Glossary, Eras &amp; Canon Log</h2>
+          <p>Searchable terminology, historical epochs, and every canon decision logged with date.</p>
+        </div>
+        <input type="search" id="glossary-search" class="hud-input" placeholder="Search glossary terms &amp; definitions..." />
+        <div id="glossary-list" class="card-grid"></div>
+
+        <h3 class="sub-title mt-lg">Historical Eras (Known Reach Reckoning)</h3>
+        <div id="eras-list" class="timeline-list"></div>
+
+        <h3 class="sub-title mt-lg">Canon Log</h3>
+        <div id="canon-list" class="canon-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Tab Bar -->
+  <nav class="mobile-tabbar" aria-label="Mobile navigation">
+    <a href="#/" data-tab="home"><span>✦</span><small>Home</small></a>
+    <a href="#/starmap" data-tab="starmap"><span>◈</span><small>Star-Map</small></a>
+    <a href="#/powers" data-tab="powers"><span>⬡</span><small>Powers</small></a>
+    <a href="#/ranks" data-tab="ranks"><span>▲</span><small>Ranks</small></a>
+    <button type="button" id="more-drawer-btn" data-tab="more"><span>☰</span><small>More</small></button>
+  </nav>
+
+  <!-- Mobile More Drawer -->
+  <div class="drawer-backdrop hidden" id="more-drawer-backdrop"></div>
+  <aside class="more-drawer hidden" id="more-drawer" aria-label="More sections">
+    <div class="overlay-head">
+      <span class="overlay-kicker">VASTRALIS SECTIONS</span>
+      <button type="button" class="close-x" id="more-drawer-close" aria-label="Close menu">×</button>
+    </div>
+    <div class="drawer-grid">
+      <a href="#/families">10 Families</a>
+      <a href="#/races">16 Races</a>
+      <a href="#/bestiary">Bestiary</a>
+      <a href="#/ships">Ship Classes</a>
+      <a href="#/guilds">Guilds &amp; Crime</a>
+      <a href="#/figures">24 Figures</a>
+      <a href="#/archive">Glossary &amp; Canon</a>
+    </div>
+  </aside>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
