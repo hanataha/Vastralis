@@ -2272,7 +2272,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Moth-Weaver",
-   "portrait": null
+   "portrait": "assets/figures/specialist-eno.webp"
   },
   {
    "id": "circle-listener-veil",
@@ -2544,7 +2544,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/runner-nix.webp"
   },
   {
    "id": "fleet-captain-rusk",
@@ -2578,7 +2578,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Oni-Scrap",
-   "portrait": null
+   "portrait": "assets/figures/fleet-captain-rusk.webp"
   },
   {
    "id": "boarding-master-silla",
@@ -2612,7 +2612,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Valkyr-Avian",
-   "portrait": null
+   "portrait": "assets/figures/boarding-master-silla.webp"
   },
   {
    "id": "navigator-pree",
@@ -2646,7 +2646,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Abyssal Merfolk",
-   "portrait": null
+   "portrait": "assets/figures/navigator-pree.webp"
   },
   {
    "id": "deckhand-tomm",
@@ -2680,7 +2680,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/deckhand-tomm.webp"
   },
   {
    "id": "broker-malakor",
@@ -2748,7 +2748,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/moon-warden-hess.webp"
   },
   {
    "id": "handler-voss",
@@ -2782,7 +2782,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/handler-voss.webp"
   },
   {
    "id": "warden-krell",
@@ -2816,7 +2816,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Oni-Scrap",
-   "portrait": null
+   "portrait": "assets/figures/warden-krell.webp"
   },
   {
    "id": "clerk-oda",
@@ -2850,7 +2850,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/clerk-oda.webp"
   },
   {
    "id": "elder-petal-sable",
@@ -2884,7 +2884,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Umbralkin",
-   "portrait": null
+   "portrait": "assets/figures/elder-petal-sable.webp"
   },
   {
    "id": "petal-rin",
@@ -2918,7 +2918,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/petal-rin.webp"
   },
   {
    "id": "petal-ashen",
@@ -2952,7 +2952,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Kitsune-Astral",
-   "portrait": null
+   "portrait": "assets/figures/petal-ashen.webp"
   },
   {
    "id": "bud-liri",
@@ -2986,7 +2986,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/bud-liri.webp"
   },
   {
    "id": "elder-captain-brakka-coil",
@@ -3054,7 +3054,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/tunnel-captain-jex.webp"
   },
   {
    "id": "runner-miri",
@@ -3088,7 +3088,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Moth-Weaver",
-   "portrait": null
+   "portrait": "assets/figures/runner-miri.webp"
   },
   {
    "id": "fence-ollo",
@@ -3122,7 +3122,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Karn",
-   "portrait": null
+   "portrait": "assets/figures/fence-ollo.webp"
   },
   {
    "id": "skitter-pippa",
@@ -3156,7 +3156,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/skitter-pippa.webp"
   },
   {
    "id": "high-mask-the-regent",
@@ -3224,7 +3224,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/mask-cousin-elian-seraphine.webp"
   },
   {
    "id": "mask-vara",
@@ -3258,7 +3258,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/mask-vara.webp"
   },
   {
    "id": "steward-pell",
@@ -3292,7 +3292,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/steward-pell.webp"
   },
   {
    "id": "mask-orin",
@@ -3326,7 +3326,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Kessari",
-   "portrait": null
+   "portrait": "assets/figures/mask-orin.webp"
   },
   {
    "id": "chemist-lord-orlov",
@@ -3394,7 +3394,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Synthetic",
-   "portrait": null
+   "portrait": "assets/figures/lab-master-sera.webp"
   },
   {
    "id": "dealer-kesh",
@@ -3428,7 +3428,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Beastkin",
-   "portrait": null
+   "portrait": "assets/figures/dealer-kesh.webp"
   },
   {
    "id": "runner-vivi",
