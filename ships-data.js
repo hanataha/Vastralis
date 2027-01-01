@@ -475,7 +475,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Every frontier teen's first beater skiff—ugly, loud, held together with weld-tape, and able to land in a mud field or asteroid shaft.",
    "notableShips": "Thousands of nameless family skiffs on Oakhaven-12 and Rust-Crown IV.",
-   "img": null
+   "img": "assets/ships/rust-hopper-skiff.webp"
   },
   {
    "id": "prowler-stealth-skiff",
@@ -507,7 +507,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Canon Wildmane Confederacy scout skiff—drops silent through asteroid belts to tag freighters for wolf-pack raids or track space-monsters.",
    "notableShips": "Warchief Ragna's personal scout 'Ash-Pelt'.",
-   "img": null
+   "img": "assets/ships/prowler-stealth-skiff.webp"
   },
   {
    "id": "starleaf-skiff",
@@ -539,7 +539,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Grown over six months on Elarion Bloom; bonds gently to its pilot's astral signature and purrs like wind through leaves.",
    "notableShips": "Princess Sylphira's ivory-veined 'Dewdrop'.",
-   "img": null
+   "img": "assets/ships/starleaf-skiff.webp"
   },
   {
    "id": "ledger-courier-skiff",
@@ -572,7 +572,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "The armored sports-coupe of intergalactic finance—carries quantum clearing keys and physical gold bullion between Kessara Prime and Halcyon Ring.",
    "notableShips": "Clearing Master Ivo's bonded courier 'Balance-Nine'.",
-   "img": null
+   "img": "assets/ships/ledger-courier-skiff.webp"
   },
   {
    "id": "tunnel-skitter-skiff",
@@ -604,7 +604,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Built narrow enough to thread forgotten Lattice maintenance tunnels; illegal in nine galaxies and beloved in all twenty.",
    "notableShips": "Tunnel-Captain Jex's 'Rust-Whisker'.",
-   "img": null
+   "img": "assets/ships/tunnel-skitter-skiff.webp"
   },
   {
    "id": "beacon-layer-skiff",
@@ -636,7 +636,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Drops self-anchoring fold-lane beacons that remember safe corridors through unstable nebulae.",
    "notableShips": "Inkhand Pim's chipped survey skiff 'Compass-Four'.",
-   "img": null
+   "img": "assets/ships/beacon-layer-skiff.webp"
   },
   {
    "id": "valkyr-talon-fighter",
@@ -701,7 +701,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Allows an Imperial Flux Knight to channel their own B- or A-rank Flux straight through the nose emitter, turning a fighter into a corvette-killer.",
    "notableShips": "The Solar Guard's 1st Wing 'Crown-Rays'.",
-   "img": null
+   "img": "assets/ships/solar-lance-fighter.webp"
   },
   {
    "id": "seraphim-fighter",
@@ -732,7 +732,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Unusually tough for a fighter—its radiant halo lets whole wings interlock shields like flying bucklers.",
    "notableShips": "Order of Halo-Knights 'Dawn-Choir'.",
-   "img": null
+   "img": "assets/ships/seraphim-fighter.webp"
   },
   {
    "id": "ember-claw-fighter",
@@ -764,7 +764,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Built like a flying battering ram—dragonkin pilots routinely scrape enemy frigate hulls to blast point-defense turrets at point-blank range.",
    "notableShips": "Draka Vyrmhart's personal black-horned fighter 'Ash-Crown'.",
-   "img": null
+   "img": "assets/ships/ember-claw-fighter.webp"
   },
   {
    "id": "shade-needle-fighter",
@@ -796,7 +796,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Invisible on standard radar until its nose-needles open fire at 3 kilometers; prized by Noctis recon wings.",
    "notableShips": "Black Lotus's rumored unflagged craft 'Zero-Wing'.",
-   "img": null
+   "img": "assets/ships/shade-needle-fighter.webp"
   },
   {
    "id": "axiom-shard-drone",
@@ -827,7 +827,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Pulls 45-G right-angle turns that would liquefy an organic pilot; swarms coordinate as a single mathematical organism.",
    "notableShips": "Swarm-Cluster 77-Alpha.",
-   "img": null
+   "img": "assets/ships/axiom-shard-drone.webp"
   },
   {
    "id": "bastion-gunship",
@@ -891,7 +891,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Sleek corporate strike-shuttle deployed by Marrow Consolidated across its 14 company systems to break strikes and guard mines.",
    "notableShips": "Division Chief Rauk's matte-crimson command shuttle 'Audit-Zero'.",
-   "img": null
+   "img": "assets/ships/chrome-viper-gunship.webp"
   },
   {
    "id": "ember-fang-gunship",
@@ -922,7 +922,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Drops two dozen armored dragonkin straight into enemy corridors through a melted bulkhead.",
    "notableShips": "The Crucible's 4th Assault Wing.",
-   "img": null
+   "img": "assets/ships/ember-fang-gunship.webp"
   },
   {
    "id": "maw-stalker-gunship",
@@ -954,7 +954,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Engineered to survive being chewed on by a B- or A-rank space monster while reeling in a glowing core.",
    "notableShips": "Master Huntress Yuna Frostfang's 'Winter-Tusk'.",
-   "img": null
+   "img": "assets/ships/maw-stalker-gunship.webp"
   },
   {
    "id": "nadir-ghost-gunship",
@@ -987,7 +987,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Scans as a harmless grain hauler until customs officers get too close and its hull plates slide open.",
    "notableShips": "Captain Dain's personal runner 'Velvet-Dice'.",
-   "img": null
+   "img": "assets/ships/nadir-ghost-gunship.webp"
   },
   {
    "id": "scholarium-cutter",
@@ -1018,7 +1018,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Unarmed courier carrying portable Resonance Towers to test isolated frontier champions and audit Iron Contract halls.",
    "notableShips": "Dean Alaric's diplomatic cutter 'Facet-One'.",
-   "img": null
+   "img": "assets/ships/scholarium-cutter.webp"
   },
   {
    "id": "drake-boarding-corvette",
@@ -1114,7 +1114,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "The blue-and-white badge of Federal Marshals hunting Chainmaster haulers and Glow smugglers across Liberon Drift.",
    "notableShips": "FMS 'Liberator-4', credited with freeing 1,400 captives.",
-   "img": null
+   "img": "assets/ships/civic-patrol-corvette.webp"
   },
   {
    "id": "pack-runner-corvette",
@@ -1146,7 +1146,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Hunts in packs of six to twelve, darting inside capital-ship firing arcs to chew off engines.",
    "notableShips": "'Red-Fang', alpha ship of the Savanna Rim pack.",
-   "img": null
+   "img": "assets/ships/pack-runner-corvette.webp"
   },
   {
    "id": "shade-recon-corvette",
@@ -1178,7 +1178,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Maps enemy fleet staging weeks before a war starts—and vanishes before anyone realizes their comms were tapped.",
    "notableShips": "Lady Nyxara Tenebris's personal courier 'Eclipse-Zero'.",
-   "img": null
+   "img": "assets/ships/shade-recon-corvette.webp"
   },
   {
    "id": "scrap-fang-corvette",
@@ -1210,7 +1210,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "No two look alike—welded from salvaged cruiser ribs and stolen engines at Redline Docks.",
    "notableShips": "Shrine-Captain Vorr's spiked raider 'Maw-Tooth'.",
-   "img": null
+   "img": "assets/ships/scrap-fang-corvette.webp"
   },
   {
    "id": "wayfinder-frigate",
@@ -1336,7 +1336,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Canon Kessari escort backbone—built to shepherd Gilded-Hull Super-Freighters and deter raiders without blowing the convoy's profit margin.",
    "notableShips": "First Factor Kessari's ceremonial escort 'Golden Tally'.",
-   "img": null
+   "img": "assets/ships/escort-coin-frigate.webp"
   },
   {
    "id": "halo-shield-frigate",
@@ -1367,7 +1367,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Canon Lumeris fleet screen—six Halo Frigates can project a single interlocking radiant shield-wall wide enough to cover a Cathedral Battleship.",
    "notableShips": "'Sanctum-Shield', survivor of three Vyrm ambushes.",
-   "img": null
+   "img": "assets/ships/halo-shield-frigate.webp"
   },
   {
    "id": "vector-node-frigate",
@@ -1398,7 +1398,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Acts as both fleet escort and computational relay, linking nearby Axiom warships into a shared predictive targeting web.",
    "notableShips": "Node-Frigate 'Theorem-404'.",
-   "img": null
+   "img": "assets/ships/vector-node-frigate.webp"
   },
   {
    "id": "fang-destroyer",
@@ -1461,7 +1461,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Named after the Iron-Maw Behemoth; built specifically to anchor, butcher, and harvest Unit- and Sector-class space monsters along the Maw border.",
    "notableShips": "Lodge Master Harun Dell's flagship 'Trophy-Spear'.",
-   "img": null
+   "img": "assets/ships/iron-maw-destroyer.webp"
   },
   {
    "id": "andaris-destroyer",
