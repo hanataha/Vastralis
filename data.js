@@ -1321,6 +1321,25 @@ window.VASTRALIS = {
     "the-maw": "assets/map/the-maw.webp",
     "graveyard-of-stars": "assets/map/graveyard-of-stars.webp",
     "the-silent-gate": "assets/map/the-silent-gate.webp",
-    "aurelion": "assets/map/aurelion.webp"
+    "aurelion": "assets/map/aurelion.webp",
+    "concordia": "assets/map/concordia.webp",
+    "elarion-bloom": "assets/map/elarion-bloom.webp",
+    "vyrmspire": "assets/map/vyrmspire.webp",
+    "kessara-prime": "assets/map/kessara-prime.webp",
+    "solenne-basilica": "assets/map/solenne-basilica.webp",
+    "kharos-forge": "assets/map/kharos-forge.webp",
+    "kraghold-drift": "assets/map/kraghold-drift.webp",
+    "vespera-sanctum": "assets/map/vespera-sanctum.webp",
+    "zero-point-array": "assets/map/zero-point-array.webp",
+    "halcyon-ring": "assets/map/halcyon-ring.webp",
+    "nexus-prime": "assets/map/nexus-prime.webp",
+    "port-nadir": "assets/map/port-nadir.webp",
+    "sunspire-vaults": "assets/map/sunspire-vaults.webp",
+    "valcrest-citadel": "assets/map/valcrest-citadel.webp",
+    "redline-docks": "assets/map/redline-docks.webp",
+    "scholarium-prime": "assets/map/scholarium-prime.webp",
+    "bastion-7": "assets/map/bastion-7.webp",
+    "salt-star-mines": "assets/map/salt-star-mines.webp",
+    "velvet-station": "assets/map/velvet-station.webp"
   };
 })();

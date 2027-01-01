@@ -97,6 +97,29 @@ function initStarMap() {
     return t;
   }
 
+  // Keep the original painted colors; additive blending makes the black background disappear,
+  // preserving dark worlds that a brightness mask would erase.
+  function makeWorldArtSprite(id, size) {
+    const tex = getArtTexture(id);
+    if (!tex) return null;
+    const dark = id === "vespera-sanctum" || id === "port-nadir";
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: tex, color: new THREE.Color(1, 1, 1).multiplyScalar(dark ? 1.45 : 1),
+      transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending
+    }));
+    sp.scale.set(size, size, 1);
+    sp.name = "world-art:" + id;
+    sp.renderOrder = 2;
+    return sp;
+  }
+
+  // Distance needed to fit a given width on portrait phones
+  function fitWidthDistance(width, minDist) {
+    const vFov = THREE.MathUtils.degToRad(camera.fov);
+    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * Math.max(0.42, camera.aspect || 0.55));
+    return Math.max(minDist, (width / 2) / Math.tan(hFov / 2));
+  }
+
   // ---------- Background Starfield ----------
   const bgGroup = new THREE.Group();
   scene.add(bgGroup);
@@ -309,10 +332,13 @@ function initStarMap() {
     if (cache.sectors[pl.id]) return cache.sectors[pl.id];
     const rng = mulberry32(hashSeed("sec:" + pl.id));
     const total = 6 + Math.floor(rng() * 7);
-    const canon = (pl.sectors || []).map((name, i) => ({
-      id: pl.id + "-sc-" + i, name, canon: true, uncharted: false, owner: pl.owner, ownerName: pl.ownerName,
-      type: pl.type, R: pl.R, M: pl.M, grade: pl.grade, desc: "Canon sector of " + pl.name + "."
-    }));
+    const canon = (pl.sectors || []).map((sec, i) => {
+      const info = typeof sec === "string" ? { name: sec } : sec;
+      return {
+        id: pl.id + "-sc-" + i, name: info.name, canon: true, uncharted: false, owner: pl.owner, ownerName: pl.ownerName,
+        type: pl.type, R: pl.R, M: pl.M, grade: pl.grade, leader: info.leader, desc: info.desc || ("Canon sector of " + pl.name + ".")
+      };
+    });
     const list = [...canon];
     const used = new Set(canon.map(s => s.name));
     for (let i = canon.length; i < total; i++) {
@@ -417,8 +443,12 @@ function initStarMap() {
     const imgs = D.map3d.images || {};
     let imgUrl = imgs[item.id];
     if (!imgUrl && item.kind === "power" && item.data && item.data.galaxies && item.data.galaxies.length) {
-      imgUrl = imgs[item.data.galaxies[0]];
+      // Show the power's capital world when it has art, otherwise its first galaxy
+      const seat = (D.seats || []).find(x => x.kind === "Capital" && x.name === item.data.name && x.path);
+      const cap = seat && seat.path[3];
+      imgUrl = (cap && imgs[cap]) || imgs[item.data.galaxies[0]];
     }
+    if (!imgUrl && item.kind === "sector" && state.planet) imgUrl = imgs[state.planet.id];
 
     wrap.classList.remove("hidden");
     if (imgUrl) {
@@ -996,7 +1026,10 @@ function initStarMap() {
       pGrp.position.copy(pos);
       const pCol = new THREE.Color(typeCols[pl.type] || 0x7dd3fc);
       const isRing = /ring|station|dyson|array|gate/i.test((pl.kind || "") + " " + pl.name);
-      if (isRing) {
+      const artSprite = pl.canon ? makeWorldArtSprite(pl.id, 13) : null;
+      if (artSprite) {
+        pGrp.add(artSprite);
+      } else if (isRing) {
         pGrp.add(new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.34, 12, 32), new THREE.MeshStandardMaterial({ color: pCol, emissive: pCol, emissiveIntensity: 0.5, metalness: 0.7, roughness: 0.25 })));
       } else {
         const rad = pl.canon ? 2.4 : 1.4 + rng() * 0.7;
@@ -1023,7 +1056,14 @@ function initStarMap() {
     const pCol = new THREE.Color(ownerColor(pl.owner));
     const isRing = /ring|station|dyson|array|gate/i.test((pl.kind || "") + " " + pl.name);
     const globe = new THREE.Group();
-    if (isRing) {
+    const artSprite = makeWorldArtSprite(pl.id, 30);
+    if (artSprite) {
+      // Keep the sprite outside the rotating globe so the painted world stays upright
+      contentGroup.add(artSprite);
+      const orbit = new THREE.Mesh(new THREE.TorusGeometry(17.2, 0.09, 6, 80), new THREE.MeshBasicMaterial({ color: pCol, transparent: true, opacity: 0.4 }));
+      orbit.rotation.x = Math.PI / 2;
+      globe.add(orbit);
+    } else if (isRing) {
       globe.add(new THREE.Mesh(new THREE.TorusGeometry(13, 1.6, 18, 64), new THREE.MeshStandardMaterial({ color: 0x0c1a36, emissive: pCol, emissiveIntensity: 0.3, metalness: 0.7, roughness: 0.25 })));
       globe.add(new THREE.Mesh(new THREE.TorusGeometry(13.1, 1.68, 10, 36), new THREE.MeshBasicMaterial({ color: pCol, wireframe: true, transparent: true, opacity: 0.32 })));
     } else {
@@ -1037,7 +1077,7 @@ function initStarMap() {
     sectors.forEach((sc, i) => {
       const ang = (i / sectors.length) * Math.PI * 2;
       const lat = isRing ? 0 : ((i % 3) - 1) * 0.42;
-      const rad = isRing ? 15.6 : 13.4;
+      const rad = artSprite ? 17.2 : isRing ? 15.6 : 13.4;
       const pos = new THREE.Vector3(Math.cos(ang) * Math.cos(lat) * rad, Math.sin(lat) * rad, Math.sin(ang) * Math.cos(lat) * rad);
       const pin = new THREE.Mesh(new THREE.OctahedronGeometry(sc.canon ? 0.95 : 0.65, 0), new THREE.MeshBasicMaterial({ color: sc.canon ? 0xffd859 : pCol }));
       pin.position.copy(pos);
@@ -1052,8 +1092,8 @@ function initStarMap() {
       reach:  [50, 920],
       galaxy: [18, 260],
       region: [14, 210],
-      system: [12, 170],
-      planet: [16, 95]
+      system: [12, 240],
+      planet: [16, 160]
     }[level] || [20, 400];
     controls.minDistance = limits[0];
     controls.maxDistance = limits[1];
@@ -1142,7 +1182,9 @@ function initStarMap() {
     buildSystemScene(sys, state.region);
     renderBreadcrumbs();
     openHud({ id: sys.id, kind: "system", name: sys.name, color: sys.color, data: sys });
-    flyTo(new THREE.Vector3(0, 0, 4), 82, 0.55, 0.85, 700);
+    const hasArt = getPlanetsForSystem(sys, state.region).some(p => p.canon && D.map3d.images && D.map3d.images[p.id]);
+    const sysDist = hasArt ? fitWidthDistance(62, 82) : 82;
+    flyTo(new THREE.Vector3(0, 0, 4), sysDist, 0.55, 0.85, 700);
   }
 
   function enterPlanet(pl) {
@@ -1152,7 +1194,10 @@ function initStarMap() {
     buildPlanetScene(pl);
     renderBreadcrumbs();
     openHud({ id: pl.id, kind: "planet", name: pl.name, isCapital: pl.type === "Core", color: ownerColor(pl.owner), data: pl });
-    flyTo(new THREE.Vector3(0, 0, 0), 42, 0.4, 1.08, 650);
+    const plDist = D.map3d.images && D.map3d.images[pl.id] ? fitWidthDistance(36, 42) : fitWidthDistance(30, 42);
+    // Lift the world above the info panel while it is open
+    const lift = plDist * hudCoverFraction() * 0.28;
+    flyTo(new THREE.Vector3(Math.sin(0.4) * lift, 0, Math.cos(0.4) * lift), plDist, 0.4, 1.08, 650);
   }
 
   // ---------- Labels with Guaranteed Focus Placement & Declutter ----------
