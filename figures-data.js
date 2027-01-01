@@ -4477,7 +4477,7 @@ window.VASTRALIS_FIGURES = {
     "name": "Aurelian Sovereign Empire"
    },
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/empress-consort-aurelia-venn.webp"
   },
   {
    "id": "grand-duke-lucan-aurelian",
@@ -4516,7 +4516,7 @@ window.VASTRALIS_FIGURES = {
     "name": "Aurelian Sovereign Empire"
    },
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/grand-duke-lucan-aurelian.webp"
   },
   {
    "id": "lord-chancellor-hadrian-mourne",
@@ -4555,7 +4555,7 @@ window.VASTRALIS_FIGURES = {
     "name": "Aurelian Sovereign Empire"
    },
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/lord-chancellor-hadrian-mourne.webp"
   },
   {
    "id": "grand-marshal-selvara-dain",
@@ -4594,7 +4594,7 @@ window.VASTRALIS_FIGURES = {
     "name": "Aurelian Sovereign Empire"
    },
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/grand-marshal-selvara-dain.webp"
   },
   {
    "id": "speaker-of-the-senate-osei-mandela-korr",
@@ -4633,7 +4633,7 @@ window.VASTRALIS_FIGURES = {
     "name": "United Stellar Federation"
    },
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/speaker-of-the-senate-osei-mandela-korr.webp"
   },
   {
    "id": "marshal-idris-kael",
@@ -4672,7 +4672,7 @@ window.VASTRALIS_FIGURES = {
     "name": "United Stellar Federation"
    },
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/marshal-idris-kael.webp"
   },
   {
    "id": "high-sage-elandor-mossveil",
@@ -4711,7 +4711,7 @@ window.VASTRALIS_FIGURES = {
     "name": "Sylvaran Dominion"
    },
    "raceGroup": "Star-Elf",
-   "portrait": null
+   "portrait": "assets/figures/high-sage-elandor-mossveil.webp"
   },
   {
    "id": "warden-general-thalyra-sunbough",
@@ -4750,7 +4750,7 @@ window.VASTRALIS_FIGURES = {
     "name": "Sylvaran Dominion"
    },
    "raceGroup": "Star-Elf",
-   "portrait": null
+   "portrait": "assets/figures/warden-general-thalyra-sunbough.webp"
   },
   {
    "id": "war-matron-kharza-emberclaw",
@@ -4789,7 +4789,7 @@ window.VASTRALIS_FIGURES = {
     "name": "Draconic Ascendancy of Vyrm"
    },
    "raceGroup": "Dragonkin",
-   "portrait": null
+   "portrait": "assets/figures/war-matron-kharza-emberclaw.webp"
   },
   {
    "id": "crucible-marshal-rhygar-ashfang",
@@ -4828,7 +4828,7 @@ window.VASTRALIS_FIGURES = {
     "name": "Draconic Ascendancy of Vyrm"
    },
    "raceGroup": "Dragonkin",
-   "portrait": null
+   "portrait": "assets/figures/crucible-marshal-rhygar-ashfang.webp"
   },
   {
    "id": "ledger-keeper-sorell-vann",
@@ -4867,7 +4867,7 @@ window.VASTRALIS_FIGURES = {
     "name": "Kessari Trade Republic"
    },
    "raceGroup": "Kessari",
-   "portrait": null
+   "portrait": "assets/figures/ledger-keeper-sorell-vann.webp"
   },
   {
    "id": "high-factor-ysolde-maren",
@@ -4906,7 +4906,7 @@ window.VASTRALIS_FIGURES = {
     "name": "Kessari Trade Republic"
    },
    "raceGroup": "Kessari",
-   "portrait": null
+   "portrait": "assets/figures/high-factor-ysolde-maren.webp"
   },
   {
    "id": "grand-synod-marshal-caelith-dawnward",
@@ -4945,7 +4945,7 @@ window.VASTRALIS_FIGURES = {
     "name": "Holy Kingdom of Lumeris"
    },
    "raceGroup": "Lumerian",
-   "portrait": null
+   "portrait": "assets/figures/grand-synod-marshal-caelith-dawnward.webp"
   },
   {
    "id": "high-cantor-ilyana-solenne",
@@ -4984,7 +4984,7 @@ window.VASTRALIS_FIGURES = {
     "name": "Holy Kingdom of Lumeris"
    },
    "raceGroup": "Lumerian",
-   "portrait": null
+   "portrait": "assets/figures/high-cantor-ilyana-solenne.webp"
   },
   {
    "id": "foundry-lord-durgan-stonebellow",
@@ -5023,7 +5023,7 @@ window.VASTRALIS_FIGURES = {
     "name": "Iron Hegemony of Karn"
    },
    "raceGroup": "Karn",
-   "portrait": null
+   "portrait": "assets/figures/foundry-lord-durgan-stonebellow.webp"
   },
   {
    "id": "forge-mistress-brynja-ironvein",
@@ -5062,7 +5062,7 @@ window.VASTRALIS_FIGURES = {
     "name": "Iron Hegemony of Karn"
    },
    "raceGroup": "Karn",
-   "portrait": null
+   "portrait": "assets/figures/forge-mistress-brynja-ironvein.webp"
   },
   {
    "id": "pack-mother-sefa-greyhowl",
@@ -5101,7 +5101,7 @@ window.VASTRALIS_FIGURES = {
     "name": "Wildmane Confederacy"
    },
    "raceGroup": "Beastkin",
-   "portrait": null
+   "portrait": "assets/figures/pack-mother-sefa-greyhowl.webp"
   },
   {
    "id": "hunt-captain-rokkar-stonejaw",
@@ -5140,7 +5140,7 @@ window.VASTRALIS_FIGURES = {
     "name": "Wildmane Confederacy"
    },
    "raceGroup": "Beastkin",
-   "portrait": null
+   "portrait": "assets/figures/hunt-captain-rokkar-stonejaw.webp"
   },
   {
    "id": "shadow-peer-velmira-dusk",
@@ -5179,7 +5179,7 @@ window.VASTRALIS_FIGURES = {
     "name": "Noctis Umbral Kingdom"
    },
    "raceGroup": "Umbralkin",
-   "portrait": null
+   "portrait": "assets/figures/shadow-peer-velmira-dusk.webp"
   },
   {
    "id": "spymaster-orun-vale",
@@ -5218,7 +5218,7 @@ window.VASTRALIS_FIGURES = {
     "name": "Noctis Umbral Kingdom"
    },
    "raceGroup": "Umbralkin",
-   "portrait": null
+   "portrait": "assets/figures/spymaster-orun-vale.webp"
   },
   {
    "id": "avatar-node-seven-lumen",
@@ -5257,7 +5257,7 @@ window.VASTRALIS_FIGURES = {
     "name": "Axiom Collective"
    },
    "raceGroup": "Synthetic",
-   "portrait": null
+   "portrait": "assets/figures/avatar-node-seven-lumen.webp"
   },
   {
    "id": "master-hunter-bram-holloway",
@@ -5296,7 +5296,7 @@ window.VASTRALIS_FIGURES = {
    "headline": null,
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/master-hunter-bram-holloway.webp"
   },
   {
    "id": "huntress-sable-quill",
@@ -5335,7 +5335,7 @@ window.VASTRALIS_FIGURES = {
    "headline": null,
    "power": null,
    "raceGroup": "Valkyr-Avian",
-   "portrait": null
+   "portrait": "assets/figures/huntress-sable-quill.webp"
   },
   {
    "id": "the-pale-astronomer",
@@ -5371,7 +5371,7 @@ window.VASTRALIS_FIGURES = {
    "headline": null,
    "power": null,
    "raceGroup": "Unknown",
-   "portrait": null
+   "portrait": "assets/figures/the-pale-astronomer.webp"
   },
   {
    "id": "the-unwritten-pilgrim",
