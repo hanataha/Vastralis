@@ -962,7 +962,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Lumerian",
-   "portrait": "assets/figures/marshal-rhea-solenne.webp"
+   "portrait": "assets/figures/marshal-rhea-solenne.webp?v=eyelevel"
   },
   {
    "id": "arbiter-juno-hale",
@@ -1030,7 +1030,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Human",
-   "portrait": "assets/figures/tamsin-tag-okoye.webp"
+   "portrait": "assets/figures/tamsin-tag-okoye.webp?v=eyelevel"
   },
   {
    "id": "brakka-stonehand",
@@ -1132,7 +1132,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Moth-Weaver",
-   "portrait": "assets/figures/surveyor-nemi-quill.webp"
+   "portrait": "assets/figures/surveyor-nemi-quill.webp?v=eyelevel"
   },
   {
    "id": "captain-doro-ash",
@@ -1648,7 +1648,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Karn",
-   "portrait": "assets/figures/standards-chair-helga-ironkeel.webp"
+   "portrait": "assets/figures/standards-chair-helga-ironkeel.webp?v=eyelevel"
   },
   {
    "id": "master-shipwright-cassian-dole",
@@ -1821,7 +1821,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Kessari",
-   "portrait": "assets/figures/concord-speaker-liora-kessari.webp"
+   "portrait": "assets/figures/concord-speaker-liora-kessari.webp?v=eyelevel"
   },
   {
    "id": "trade-envoy-malik-soren",
@@ -1991,7 +1991,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Human",
-   "portrait": "assets/figures/governor-selene-ardent.webp"
+   "portrait": "assets/figures/governor-selene-ardent.webp?v=eyelevel"
   },
   {
    "id": "vault-warden-korv",
@@ -2170,7 +2170,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/nadia-marrow.webp"
   },
   {
    "id": "division-chief-rauk",
@@ -2204,7 +2204,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Synthetic",
-   "portrait": null
+   "portrait": "assets/figures/division-chief-rauk.webp"
   },
   {
    "id": "director-sable-quinn",
@@ -2238,7 +2238,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/director-sable-quinn.webp"
   },
   {
    "id": "specialist-eno",
@@ -2340,7 +2340,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Moth-Weaver",
-   "portrait": null
+   "portrait": "assets/figures/echo-keeper-moth.webp"
   },
   {
    "id": "broker-senn",
@@ -2374,7 +2374,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Kitsune-Astral",
-   "portrait": null
+   "portrait": "assets/figures/broker-senn.webp"
   },
   {
    "id": "runner-pip",
@@ -2408,7 +2408,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/runner-pip.webp"
   },
   {
    "id": "listener-adaeze",
@@ -2442,7 +2442,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/listener-adaeze.webp"
   },
   {
    "id": "underboss-marla-venn",
@@ -2476,7 +2476,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Umbralkin",
-   "portrait": null
+   "portrait": "assets/figures/underboss-marla-venn.webp"
   },
   {
    "id": "captain-dain",
@@ -2510,7 +2510,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Beastkin",
-   "portrait": null
+   "portrait": "assets/figures/captain-dain.webp"
   },
   {
    "id": "runner-nix",
@@ -3533,7 +3533,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Human",
-   "portrait": "assets/figures/commodore-ilyra-vane.webp"
+   "portrait": "assets/figures/commodore-ilyra-vane.webp?v=eyelevel"
   },
   {
    "id": "commodore-drex",
