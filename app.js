@@ -222,42 +222,7 @@
     </article>
   `).join("");
 
-  // 8. Bestiary with Full Rank Filters & Search (42 Monsters)
-  const bFilters = document.getElementById("bestiary-filters");
-  const bList = document.getElementById("bestiary-list");
-  const bSearch = document.getElementById("bestiary-search");
-  const filterGroups = ["All", "F", "E", "D", "C", "B", "A", "Unit", "Sector", "Planet", "System", "Region", "Galaxy"];
-  let activeThreat = "All";
-  function renderBestiary() {
-    const q = (bSearch?.value || "").trim().toLowerCase();
-    bFilters.innerHTML = filterGroups.map(g => `<button type="button" class="pill ${g === activeThreat ? 'active' : ''}" data-g="${g}">${g}</button>`).join("");
-    bFilters.querySelectorAll(".pill").forEach(btn => btn.addEventListener("click", () => {
-      activeThreat = btn.dataset.g;
-      renderBestiary();
-    }));
-    const list = D.monsters.filter(m => {
-      const okRank = activeThreat === "All" || m.rank === activeThreat;
-      const okQ = !q || (m.name + m.habitat + m.desc + (m.drops || "") + (m.behavior || "")).toLowerCase().includes(q);
-      return okRank && okQ;
-    });
-    bList.innerHTML = list.map(m => `
-      <article class="card">
-        <div class="card-head">
-          <h3>${m.name}</h3>
-          <span class="tag tag-mag">Rank: ${m.rank}</span>
-        </div>
-        <div class="card-meta">
-          <span><strong>Habitat:</strong> ${m.habitat}</span>
-          <span><strong>Size:</strong> ${m.size}</span>
-          ${m.value ? `<span style="color:var(--amber)"><strong>Value:</strong> ${m.value}</span>` : ""}
-        </div>
-        <p>${m.desc}</p>
-        ${m.drops ? `<p class="muted-note" style="margin:4px 0 0"><strong>Behavior:</strong> ${m.behavior} · <strong>Drops:</strong> ${m.drops} · <strong>Threat:</strong> ${m.threat}</p>` : ""}
-      </article>
-    `).join("");
-  }
-  if (bSearch) bSearch.addEventListener("input", renderBestiary);
-  renderBestiary();
+  // 8. Bestiary: rendered by bestiary-ui.js
 
   // 9. Universal Rank Scale, Power Paths & Tech Grades
   const ladderEl = document.getElementById("rank-ladder");
