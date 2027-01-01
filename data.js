@@ -1149,3 +1149,138 @@ window.VASTRALIS = {
     ]
   };
 })();
+
+
+// === PASS 3: EXPANDED KNOWN REACH (Tsumugi, 2027-01-01, pass 3) ===
+(() => {
+  const V = window.VASTRALIS;
+  if (!V || !V.map3d) return;
+
+  // Ownership colors (powers + minor realms)
+  V.map3d.ownerColors = {
+    aurelian: "#ffb84d", federation: "#4da6ff", sylvaran: "#38f59f", vyrm: "#ff5733",
+    kessari: "#ffd859", lumeris: "#ffe066", karn: "#ff7a3d", wildmane: "#f97316",
+    noctis: "#c084fc", axiom: "#22d3ee",
+    "free-marches": "#cbd5e1", orrun: "#2dd4bf", sable: "#f472b6", veyra: "#a3e635",
+    independent: "#94a3b8", contested: "#94a3b8", syndicate: "#ff2a9d"
+  };
+  V.map3d.ownerNames = {
+    aurelian: "Aurelian Sovereign Empire", federation: "United Stellar Federation", sylvaran: "Sylvaran Dominion",
+    vyrm: "Draconic Ascendancy of Vyrm", kessari: "Kessari Trade Republic", lumeris: "Holy Kingdom of Lumeris",
+    karn: "Iron Hegemony of Karn", wildmane: "Wildmane Confederacy", noctis: "Noctis Umbral Kingdom", axiom: "Axiom Collective",
+    "free-marches": "Free Marches League", orrun: "Orrun Compact", sable: "Sable Concord", veyra: "Veyra Ascendancy",
+    independent: "Independent / Frontier", contested: "Contested", syndicate: "Underworld Syndicates"
+  };
+  V.map3d.minorRealms = [
+    { id: "free-marches", name: "Free Marches League", color: "#cbd5e1", desc: "Loose league of independent human frontier kingdoms and chartered colonies." },
+    { id: "orrun", name: "Orrun Compact", color: "#2dd4bf", desc: "Compact of Abyssal Merfolk ocean-worlds and deep-sea alloy exporters." },
+    { id: "sable", name: "Sable Concord", color: "#f472b6", desc: "Quiet concord of Kitsune-Astral and Moth-Weaver houses." },
+    { id: "veyra", name: "Veyra Ascendancy", color: "#a3e635", desc: "Rising multi-species ascendancy on the edge of the Known Reach." }
+  ];
+
+  // 9 new galaxies (existing 9 keep their positions)
+  const NEW = [
+    { id: "aurelia-march", name: "Aurelia March", holder: "Free Marches League, with Aurelian client marches", color: "#ffb84d",
+      pos: [-22, 36, -26], shape: "spiral", radius: 10.0, tilt: [0.3, -0.2], core: "#fff2cc", arm: "#ffb84d",
+      links: ["solis-aurelia", "liberon-drift"], summary: "Northern march galaxy of the Free Marches League, with Aurelian client marches along its inner rim." },
+    { id: "thalassar-deep", name: "Thalassar Deep", holder: "United Stellar Federation (3rd Galaxy) & Orrun Compact", color: "#4da6ff",
+      pos: [56, 30, 10], shape: "spiral", radius: 10.4, tilt: [-0.3, 0.25], core: "#dceeff", arm: "#4da6ff",
+      links: ["liberon-drift", "concordia-major"], summary: "Federation-administered galaxy rich in ocean worlds; the Orrun Compact holds its abyssal arm." },
+    { id: "sylvaeth-canopy", name: "Sylvaeth Canopy", holder: "Sylvaran Dominion & Sable Concord", color: "#38f59f",
+      pos: [4, -30, 40], shape: "spiral", radius: 10.2, tilt: [0.42, 0.2], core: "#d6ffe9", arm: "#38f59f",
+      links: ["veridian-spire", "umbral-veil"], summary: "Second star-elf galaxy of living World-Tree colonies, bordered by the Sable Concord." },
+    { id: "ember-wyrm", name: "Ember-Wyrm Reach", holder: "Draconic Ascendancy of Vyrm", color: "#ff5733",
+      pos: [44, -40, 6], shape: "elliptical", radius: 10.0, tilt: [-0.4, -0.2], core: "#ffe2c6", arm: "#ff5733",
+      links: ["pyre-vyrm"], summary: "Second dragonkin galaxy, conquered in the crucible wars before the Twin-Flame stalemate." },
+    { id: "dawnspire", name: "Dawnspire Halo", holder: "Holy Kingdom of Lumeris", color: "#ffe066",
+      pos: [14, -46, -30], shape: "elliptical", radius: 9.6, tilt: [0.35, 0.3], core: "#fff7d6", arm: "#ffe066",
+      links: ["pyre-vyrm", "ember-wyrm"], summary: "Second Lumerian galaxy of cathedral-worlds and photonic shrines." },
+    { id: "kharn-deep", name: "Kharn Deep", holder: "Iron Hegemony of Karn", color: "#ff7a3d",
+      pos: [62, -8, 26], shape: "barred", radius: 9.8, tilt: [0.25, -0.4], core: "#ffe0cc", arm: "#ff7a3d",
+      links: ["concordia-major", "thalassar-deep"], summary: "Second Karn galaxy of deep forge-belts and star-steel mines." },
+    { id: "umbral-deep", name: "Umbral Deep", holder: "Noctis Umbral Kingdom", color: "#c084fc",
+      pos: [-40, -44, 30], shape: "elliptical", radius: 9.4, tilt: [0.5, -0.25], core: "#f0dcff", arm: "#c084fc",
+      links: ["umbral-veil"], summary: "Second dark galaxy of the Noctis Umbral Kingdom, wrapped in sensor-dead nebulae." },
+    { id: "null-expanse", name: "Null Expanse", holder: "Axiom Collective & Independent Rim Colonies", color: "#22d3ee",
+      pos: [70, -28, -34], shape: "barred", radius: 9.6, tilt: [-0.2, 0.35], core: "#cffafe", arm: "#22d3ee",
+      links: ["null-lattice-rim"], summary: "Second Axiom galaxy of Dyson compute-nodes, with independent rim colonies on its outer arm." },
+    { id: "gilded-expanse", name: "Gilded Expanse", holder: "Kessari Trade Republic (Core) & Trade Enclaves", color: "#ffd859",
+      pos: [-8, 8, 44], shape: "barred", radius: 10.0, tilt: [0.2, 0.45], core: "#fff4c2", arm: "#ffd859",
+      links: ["veridian-spire", "andaris", "sylvaeth-canopy"], summary: "Core galaxy of the Kessari Trade Republic, hub of its ledger-houses and bonded warehouses." },
+    { id: "howling-drift", name: "Howling Drift", holder: "Wildmane Confederacy & Frontier Kingdoms", color: "#f97316",
+      pos: [-66, -30, -28], shape: "irregular", radius: 10.2, tilt: [-0.2, 0.4], core: "#ffe4cc", arm: "#f97316",
+      links: ["wildreach-expanse"], summary: "Second beastkin frontier galaxy of pack-holds and hunting nebulae." },
+    { id: "veyra-marches", name: "Veyra Marches", holder: "Veyra Ascendancy & Independent Realms", color: "#a3e635",
+      pos: [-62, 22, -34], shape: "irregular", radius: 9.8, tilt: [0.3, -0.35], core: "#f0ffd6", arm: "#a3e635",
+      links: ["aurelia-march", "wildreach-expanse"], summary: "Outer march galaxy held by the rising Veyra Ascendancy and independent realms." }
+  ];
+  for (const n of NEW) {
+    if (!V.galaxies.find(g => g.id === n.id)) {
+      V.galaxies.push({ id: n.id, name: n.name, holder: n.holder, color: n.color, links: n.links, summary: n.summary, regions: [], generated: true });
+    }
+    V.map3d.galaxies[n.id] = { pos: n.pos, shape: n.shape, radius: n.radius, tilt: n.tilt, core: n.core, arm: n.arm };
+  }
+  // Link back-references
+  for (const n of NEW) {
+    for (const lid of n.links) {
+      const g = V.galaxies.find(x => x.id === lid);
+      if (g && !g.links.includes(n.id)) g.links.push(n.id);
+    }
+  }
+
+  // Region ownership per galaxy: [owner, weight]. Canon regions pinned by id.
+  V.map3d.galaxyOwners = {
+    "solis-aurelia":     { shares: [["aurelian", 1]], canon: { "solar-crown": "aurelian", "gilded-spiral": "aurelian" } },
+    "andaris":           { shares: [["aurelian", 0.78], ["kessari", 0.22]], canon: { "crimson-veil": "aurelian", "valcrest-bastion": "aurelian", "amber-drift": "aurelian" } },
+    "veridian-spire":    { shares: [["sylvaran", 0.45], ["kessari", 0.25], ["aurelian", 0.3]], canon: { "heartwood-arm": "sylvaran", "golden-rim": "kessari", "toll-gate-spine": "aurelian" } },
+    "concordia-major":   { shares: [["federation", 0.7], ["karn", 0.3]], canon: { "civic-core": "federation", "iron-anvil": "karn", "freeward-spiral": "federation" } },
+    "liberon-drift":     { shares: [["federation", 0.85], ["aurelian", 0.15]], canon: { "silver-frontier": "federation", "shattered-belt": "federation", "driftward-reach": "federation" } },
+    "pyre-vyrm":         { shares: [["vyrm", 0.5], ["lumeris", 0.4], ["contested", 0.1]], canon: { "cinder-core": "vyrm", "radiant-halo": "lumeris", "ashen-rift": "contested" } },
+    "wildreach-expanse": { shares: [["wildmane", 0.75], ["independent", 0.25]], canon: { "savanna-rim": "wildmane", "fang-nebula": "wildmane", "maw-border": "wildmane" } },
+    "umbral-veil":       { shares: [["noctis", 0.8], ["syndicate", 0.2]], canon: { "shadow-core": "noctis", "obsidian-rim": "syndicate", "drift-shroud": "syndicate" } },
+    "null-lattice-rim":  { shares: [["axiom", 0.65], ["aurelian", 0.35]], canon: { "logic-array": "axiom", "dead-gate-margin": "axiom", "ironward-fringe": "aurelian" } },
+    "aurelia-march":     { shares: [["free-marches", 0.7], ["aurelian", 0.3]], canon: {} },
+    "thalassar-deep":    { shares: [["federation", 0.72], ["orrun", 0.28]], canon: {} },
+    "sylvaeth-canopy":   { shares: [["sylvaran", 0.78], ["sable", 0.22]], canon: {} },
+    "ember-wyrm":        { shares: [["vyrm", 0.9], ["independent", 0.1]], canon: {} },
+    "dawnspire":         { shares: [["lumeris", 0.88], ["independent", 0.12]], canon: {} },
+    "kharn-deep":        { shares: [["karn", 0.86], ["independent", 0.14]], canon: {} },
+    "umbral-deep":       { shares: [["noctis", 0.9], ["syndicate", 0.1]], canon: {} },
+    "null-expanse":      { shares: [["axiom", 0.85], ["independent", 0.15]], canon: {} },
+    "gilded-expanse":    { shares: [["kessari", 0.85], ["independent", 0.15]], canon: {} },
+    "howling-drift":     { shares: [["wildmane", 0.8], ["independent", 0.2]], canon: {} },
+    "veyra-marches":     { shares: [["veyra", 0.6], ["independent", 0.25], ["free-marches", 0.15]], canon: {} }
+  };
+
+  // Power territories: galaxies where the power holds regions (share of regions)
+  V.map3d.powerTerritories = [
+    { id: "aurelian", name: "Aurelian Sovereign Empire", short: "Aurelian", color: "#ffb84d",
+      galaxies: ["solis-aurelia", "andaris", "veridian-spire", "null-lattice-rim"],
+      extra: ["liberon-drift", "aurelia-march"],
+      capital: "Aurelion", note: "Largest multi-galaxy empire: 4 galaxies (Solis-Aurelia, Andaris, Veridian Spire, Null-Lattice Rim), plus marches and frontier holdings." },
+    { id: "federation", name: "United Stellar Federation", short: "Federation", color: "#4da6ff",
+      galaxies: ["concordia-major", "liberon-drift", "thalassar-deep"], capital: "Concordia", note: "200+ species democracy across Concordia Major, Liberon Drift and Thalassar Deep." },
+    { id: "sylvaran", name: "Sylvaran Dominion", short: "Sylvaran", color: "#38f59f",
+      galaxies: ["veridian-spire", "sylvaeth-canopy"], capital: "Elarion Bloom", note: "Star-elf realm across Veridian Spire's Heartwood and Sylvaeth Canopy." },
+    { id: "vyrm", name: "Draconic Ascendancy of Vyrm", short: "Vyrm", color: "#ff5733",
+      galaxies: ["pyre-vyrm", "ember-wyrm"], capital: "Vyrmspire", note: "Dragonkin ascendancy across Pyre-Vyrm and Ember-Wyrm Reach." },
+    { id: "kessari", name: "Kessari Trade Republic", short: "Kessari", color: "#ffd859",
+      galaxies: ["gilded-expanse", "veridian-spire"], enclaves: ["andaris", "solis-aurelia", "concordia-major", "thalassar-deep", "sylvaeth-canopy"],
+      capital: "Kessara Prime", note: "Core galaxy Gilded Expanse plus the Golden Rim of Veridian Spire, with trade enclaves across many galaxies." },
+    { id: "lumeris", name: "Holy Kingdom of Lumeris", short: "Lumeris", color: "#ffe066",
+      galaxies: ["pyre-vyrm", "dawnspire"], capital: "Solenne Basilica", note: "Faith kingdom across Pyre-Vyrm's Radiant Halo and Dawnspire Halo." },
+    { id: "karn", name: "Iron Hegemony of Karn", short: "Karn", color: "#ff7a3d",
+      galaxies: ["concordia-major", "kharn-deep"], capital: "Kharos Forge", note: "Forge-world hegemony across Concordia Major's Iron Anvil and Kharn Deep." },
+    { id: "wildmane", name: "Wildmane Confederacy", short: "Wildmane", color: "#f97316",
+      galaxies: ["wildreach-expanse", "howling-drift"], capital: "Kraghold Drift", note: "Beastkin clans across the Wildreach Expanse and Howling Drift." },
+    { id: "noctis", name: "Noctis Umbral Kingdom", short: "Noctis", color: "#c084fc",
+      galaxies: ["umbral-veil", "umbral-deep"], capital: "Vespera Sanctum", note: "Veiled kingdom across the Umbral Veil and Umbral Deep." },
+    { id: "axiom", name: "Axiom Collective", short: "Axiom", color: "#22d3ee",
+      galaxies: ["null-lattice-rim", "null-expanse"], capital: "Zero-Point Array", note: "Synthetic collective across the Null-Lattice Rim and Null Expanse." }
+  ];
+
+  V.canonLog.unshift({
+    date: "2027-01-01", tag: "Expanded",
+    entry: "Pass 3: Known Reach expanded to 20 galaxies on the 3D star map; every great power now holds regions in 2+ galaxies (Aurelian keeps its canon 4); dense procedural regions, systems, planets and sectors."
+  });
+})();
