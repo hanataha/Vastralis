@@ -962,7 +962,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Lumerian",
-   "portrait": null
+   "portrait": "assets/figures/marshal-rhea-solenne.webp"
   },
   {
    "id": "arbiter-juno-hale",
@@ -996,7 +996,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/arbiter-juno-hale.webp"
   },
   {
    "id": "tamsin-tag-okoye",
@@ -1030,7 +1030,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/tamsin-tag-okoye.webp"
   },
   {
    "id": "brakka-stonehand",
@@ -1064,7 +1064,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Karn",
-   "portrait": null
+   "portrait": "assets/figures/brakka-stonehand.webp"
   },
   {
    "id": "grand-cartographer-ilya-venn",
@@ -1098,7 +1098,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Star-Elf",
-   "portrait": null
+   "portrait": "assets/figures/grand-cartographer-ilya-venn.webp"
   },
   {
    "id": "surveyor-nemi-quill",
@@ -1132,7 +1132,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Moth-Weaver",
-   "portrait": null
+   "portrait": "assets/figures/surveyor-nemi-quill.webp"
   },
   {
    "id": "captain-doro-ash",
@@ -1166,7 +1166,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Oni-Scrap",
-   "portrait": null
+   "portrait": "assets/figures/captain-doro-ash.webp"
   },
   {
    "id": "inkhand-pim",
@@ -1200,7 +1200,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Kitsune-Astral",
-   "portrait": null
+   "portrait": "assets/figures/inkhand-pim.webp"
   },
   {
    "id": "high-warden-ashael",
@@ -1237,7 +1237,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Star-Elf",
-   "portrait": null
+   "portrait": "assets/figures/high-warden-ashael.webp"
   },
   {
    "id": "gate-keeper-orun",
@@ -1271,7 +1271,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Karn",
-   "portrait": null
+   "portrait": "assets/figures/gate-keeper-orun.webp"
   },
   {
    "id": "warden-leth",
@@ -1376,7 +1376,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/lodge-master-harun-dell.webp"
   },
   {
    "id": "tracker-vesh",
@@ -1644,11 +1644,11 @@ window.VASTRALIS_FIGURES = {
     "Shipwrights' Consortium"
    ],
    "places": [],
-   "gender": "M",
+   "gender": "F",
    "group": "Guilds",
    "power": null,
    "raceGroup": "Karn",
-   "portrait": null
+   "portrait": "assets/figures/standards-chair-helga-ironkeel.webp"
   },
   {
    "id": "master-shipwright-cassian-dole",
@@ -1821,7 +1821,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Kessari",
-   "portrait": null
+   "portrait": "assets/figures/concord-speaker-liora-kessari.webp"
   },
   {
    "id": "trade-envoy-malik-soren",
@@ -1991,7 +1991,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/governor-selene-ardent.webp"
   },
   {
    "id": "vault-warden-korv",
@@ -2306,7 +2306,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Umbralkin",
-   "portrait": null
+   "portrait": "assets/figures/circle-listener-veil.webp"
   },
   {
    "id": "echo-keeper-moth",
@@ -2714,7 +2714,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Unknown",
-   "portrait": null
+   "portrait": "assets/figures/broker-malakor.webp"
   },
   {
    "id": "moon-warden-hess",
@@ -3020,7 +3020,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Beastkin",
-   "portrait": null
+   "portrait": "assets/figures/elder-captain-brakka-coil.webp"
   },
   {
    "id": "tunnel-captain-jex",
@@ -3190,7 +3190,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Unknown",
-   "portrait": null
+   "portrait": "assets/figures/high-mask-the-regent.webp"
   },
   {
    "id": "mask-cousin-elian-seraphine",
@@ -3360,7 +3360,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/chemist-lord-orlov.webp"
   },
   {
    "id": "lab-master-sera",
@@ -3529,11 +3529,11 @@ window.VASTRALIS_FIGURES = {
     "Flagship Silent Peace"
    ],
    "places": [],
-   "gender": "M",
+   "gender": "F",
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/commodore-ilyra-vane.webp"
   },
   {
    "id": "commodore-drex",
@@ -3703,7 +3703,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Unknown",
-   "portrait": null
+   "portrait": "assets/figures/0xvoid.webp"
   },
   {
    "id": "architect-lumen",
@@ -3873,7 +3873,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Void-Touched",
-   "portrait": null
+   "portrait": "assets/figures/prophet-kaelen.webp"
   },
   {
    "id": "shrine-captain-vorr",
