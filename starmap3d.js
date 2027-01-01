@@ -240,119 +240,38 @@ function initStarMap() {
     return shares[0][0];
   }
 
-  // ---------- Lazy Procedural Generators (Cached) ----------
-  const cache = { regions: {}, systems: {}, planets: {}, sectors: {} };
+  // ---------- Procedural Generators (shared with the Place Catalogue via places.js) ----------
+  const PL = window.VASTRALIS_PLACES;
+  const getRegionsForGalaxy = PL.getRegionsForGalaxy;
+  const getSystemsForRegion = PL.getSystemsForRegion;
+  const getPlanetsForSystem = PL.getPlanetsForSystem;
+  const getSectorsForPlanet = PL.getSectorsForPlanet;
 
-  function getRegionsForGalaxy(gal) {
-    if (cache.regions[gal.id]) return cache.regions[gal.id];
-    const info = galaxyOwnerInfo(gal.id);
-    const rng = mulberry32(hashSeed("reg:" + gal.id));
-    const total = 14 + Math.floor(rng() * 8);
-    const canon = (gal.regions || []).map((r, i) => {
-      const owner = (info.canon && info.canon[r.id]) || info.shares[0][0];
-      const ang = (i / Math.max(1, (gal.regions || []).length)) * Math.PI * 2 + 0.35;
-      const rad = 14 + (i % 3) * 8;
-      return { ...r, canon: true, uncharted: false, owner, ownerName: ownerName(owner), color: ownerColor(owner), _pos: [Math.cos(ang) * rad, (i - 1) * 1.6, Math.sin(ang) * rad] };
-    });
-    const list = [...canon];
-    const used = new Set(canon.map(r => r.name));
-    for (let i = canon.length; i < total; i++) {
-      const owner = pickShareOwner(rng, info.shares);
-      let name = genName(rng, owner, true);
-      if (used.has(name)) name += " " + (i + 1);
-      used.add(name);
-      const ang = ((i - canon.length) / Math.max(1, total - canon.length)) * Math.PI * 2 + rng() * 0.4;
-      const rad = 18 + rng() * 28;
-      const st = NAME_STYLES[owner] || NAME_STYLES.independent;
-      list.push({
-        id: gal.id + "-rg-" + i, name, canon: false, uncharted: true, owner, ownerName: ownerName(owner), color: ownerColor(owner),
-        type: pick(rng, PLACE_TYPES), R: Math.floor(rng() * 6), M: Math.floor(rng() * 6), grade: GRADES[Math.min(6, 1 + Math.floor(rng() * 5))],
-        leader: pick(rng, st.lead) + " of " + name.split(" ")[0], feature: pick(rng, FEATURES), systems: [],
-        _pos: [Math.cos(ang) * rad, (rng() - 0.5) * 8, Math.sin(ang) * rad]
-      });
-    }
-    cache.regions[gal.id] = list;
-    return list;
+  // ---------- Painted art for procedural places (reusable painted sets, deterministic) ----------
+  function getUrlTexture(url) {
+    if (!url) return null;
+    if (texCache.has(url)) return texCache.get(url);
+    const t = texLoader.load(url);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.minFilter = THREE.LinearFilter;
+    t.magFilter = THREE.LinearFilter;
+    t.userData.shared = true;
+    texCache.set(url, t);
+    return t;
   }
-
-  function getSystemsForRegion(reg, gal) {
-    const key = gal.id + "/" + reg.id;
-    if (cache.systems[key]) return cache.systems[key];
-    const rng = mulberry32(hashSeed("sys:" + key));
-    const total = 24 + Math.floor(rng() * 24);
-    const canon = (reg.systems || []).map((s, i) => {
-      const ang = i * 2.1 + 0.4, rad = 8 + i * 5;
-      return { ...s, canon: true, uncharted: false, owner: reg.owner, ownerName: reg.ownerName, color: reg.color, _pos: [Math.cos(ang) * rad, (rng() - 0.5) * 5, Math.sin(ang) * rad] };
-    });
-    const list = [...canon];
-    const used = new Set(canon.map(s => s.name));
-    const starTypes = ["G-Class Yellow", "A-Class White-Blue", "K-Class Amber", "M-Class Red Dwarf", "Binary Star", "Blue Giant", "Neutron Beacon"];
-    for (let i = canon.length; i < total; i++) {
-      let name = genName(rng, reg.owner, false) + (rng() < 0.35 ? "-" + (1 + Math.floor(rng() * 9)) : " System");
-      if (used.has(name)) name += " " + i;
-      used.add(name);
-      const ang = rng() * Math.PI * 2, rad = 10 + Math.pow(rng(), 0.7) * 40;
-      const st = NAME_STYLES[reg.owner] || NAME_STYLES.independent;
-      list.push({
-        id: reg.id + "-sy-" + i, name, canon: false, uncharted: true, owner: reg.owner, ownerName: reg.ownerName, color: reg.color,
-        star: pick(rng, starTypes), type: pick(rng, PLACE_TYPES), R: Math.floor(rng() * 6), M: Math.floor(rng() * 6), grade: GRADES[Math.min(6, 1 + Math.floor(rng() * 5))],
-        leader: pick(rng, st.lead), feature: pick(rng, FEATURES), planets: [],
-        _pos: [Math.cos(ang) * rad, (rng() - 0.5) * 14, Math.sin(ang) * rad]
-      });
-    }
-    cache.systems[key] = list;
-    return list;
+  function procArt(level, item, parentPlanet) {
+    return PL && PL.artFor ? PL.artFor(level, item, parentPlanet) : null;
   }
-
-  function getPlanetsForSystem(sys, reg) {
-    if (cache.planets[sys.id]) return cache.planets[sys.id];
-    const rng = mulberry32(hashSeed("pl:" + sys.id));
-    const total = 4 + Math.floor(rng() * 7);
-    const canon = (sys.planets || []).map(p => ({ ...p, canon: true, uncharted: false, owner: reg.owner, ownerName: reg.ownerName, kind: p.kind || (p.type === "Core" ? "Capital World" : "Major World") }));
-    const list = [...canon];
-    const roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
-    const base = sys.name.replace(/ System$/i, "");
-    for (let i = canon.length; i < total; i++) {
-      const kind = pick(rng, PLANET_KINDS);
-      const isRing = kind === "Ring-World" || kind === "Orbital Station";
-      const name = rng() < 0.45 ? base + " " + roman[i % roman.length] : genName(rng, reg.owner, false) + (isRing ? " Station" : "");
-      const st = NAME_STYLES[reg.owner] || NAME_STYLES.independent;
-      list.push({
-        id: sys.id + "-pl-" + i, name, canon: false, uncharted: true, owner: reg.owner, ownerName: reg.ownerName, kind,
-        type: pick(rng, PLACE_TYPES), R: Math.floor(rng() * 6), M: Math.floor(rng() * 6), grade: GRADES[Math.min(6, 1 + Math.floor(rng() * 5))],
-        leader: pick(rng, st.lead), feature: pick(rng, FEATURES),
-        desc: kind + " in " + sys.name + " under " + reg.ownerName + ". " + pick(rng, FEATURES) + "."
-      });
-    }
-    cache.planets[sys.id] = list;
-    return list;
-  }
-
-  function getSectorsForPlanet(pl) {
-    if (cache.sectors[pl.id]) return cache.sectors[pl.id];
-    const rng = mulberry32(hashSeed("sec:" + pl.id));
-    const total = 6 + Math.floor(rng() * 7);
-    const canon = (pl.sectors || []).map((sec, i) => {
-      const info = typeof sec === "string" ? { name: sec } : sec;
-      return {
-        id: pl.id + "-sc-" + i, name: info.name, canon: true, uncharted: false, owner: pl.owner, ownerName: pl.ownerName,
-        type: pl.type, R: pl.R, M: pl.M, grade: pl.grade, leader: info.leader, desc: info.desc || ("Canon sector of " + pl.name + ".")
-      };
-    });
-    const list = [...canon];
-    const used = new Set(canon.map(s => s.name));
-    for (let i = canon.length; i < total; i++) {
-      let name = pick(rng, SECTOR_KINDS) + " " + (i + 1);
-      if (used.has(name)) name += "B";
-      used.add(name);
-      list.push({
-        id: pl.id + "-sc-" + i, name, canon: false, uncharted: true, owner: pl.owner, ownerName: pl.ownerName,
-        type: pick(rng, PLACE_TYPES), R: Math.floor(rng() * 6), M: Math.floor(rng() * 6), grade: pl.grade || "IV",
-        feature: pick(rng, FEATURES), desc: "Local sector on " + pl.name + " (" + (pl.ownerName || "Independent") + ")."
-      });
-    }
-    cache.sectors[pl.id] = list;
-    return list;
+  function makePaintedSprite(url, size, name) {
+    const tex = getUrlTexture(url);
+    if (!tex) return null;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: tex, color: 0xffffff, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending
+    }));
+    sp.scale.set(size, size, 1);
+    sp.name = name || "painted-art";
+    sp.renderOrder = 2;
+    return sp;
   }
 
   // ---------- State & Tween ----------
@@ -449,6 +368,10 @@ function initStarMap() {
       imgUrl = (cap && imgs[cap]) || imgs[item.data.galaxies[0]];
     }
     if (!imgUrl && item.kind === "sector" && state.planet) imgUrl = imgs[state.planet.id];
+    if (!imgUrl && ["region", "system", "planet", "sector"].includes(item.kind)) {
+      const pa = procArt(item.kind, Object.assign({ id: item.id }, item.data || {}), item.kind === "sector" ? state.planet : null);
+      if (pa) imgUrl = pa.url;
+    }
 
     wrap.classList.remove("hidden");
     if (imgUrl) {
@@ -927,6 +850,13 @@ function initStarMap() {
     state.rotators.push({ obj: dust, speed: 0.0008 });
 
     const regions = getRegionsForGalaxy(gal);
+    regions.forEach(rg => {
+      if (rg.canon && D.map3d.images && D.map3d.images[rg.id]) return;
+      const art = procArt("region", rg);
+      if (!art) return;
+      const sp = makePaintedSprite(art.url, rg.canon ? 11 : 8, "region-art:" + rg.id);
+      if (sp) { sp.position.set(...rg._pos); contentGroup.add(sp); }
+    });
     const ico = new THREE.IcosahedronGeometry(1, 1);
     const zones = new THREE.InstancedMesh(ico, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.46, depthWrite: false }), regions.length);
     const wires = new THREE.InstancedMesh(ico, new THREE.MeshBasicMaterial({ wireframe: true, transparent: true, opacity: 0.36 }), regions.length);
@@ -968,6 +898,13 @@ function initStarMap() {
     state.orbiters = [];
     state.rotators = [];
     const systems = getSystemsForRegion(reg, gal);
+    systems.forEach(sy => {
+      if (sy.canon && D.map3d.images && D.map3d.images[sy.id]) return;
+      const art = procArt("system", sy);
+      if (!art) return;
+      const sp = makePaintedSprite(art.url, sy.canon ? 8 : 6, "star-art:" + sy.id);
+      if (sp) { sp.position.set(...sy._pos); contentGroup.add(sp); }
+    });
     const sph = new THREE.SphereGeometry(1, 12, 10);
     const stars = new THREE.InstancedMesh(sph, new THREE.MeshBasicMaterial(), systems.length);
     const m = new THREE.Matrix4();
@@ -1005,10 +942,16 @@ function initStarMap() {
     state.interactives = [];
     state.orbiters = [];
     state.rotators = [];
-    const starMesh = new THREE.Mesh(new THREE.SphereGeometry(5.2, 24, 18), new THREE.MeshBasicMaterial({ color: 0xfff3cc }));
-    const starGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffb84d, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false }));
-    starGlow.scale.set(28, 28, 1);
-    contentGroup.add(starMesh, starGlow);
+    const centralArt = procArt("system", sys);
+    const centralSprite = centralArt ? makePaintedSprite(centralArt.url, 24, "star-art:" + sys.id) : null;
+    if (centralSprite) {
+      contentGroup.add(centralSprite);
+    } else {
+      const starMesh = new THREE.Mesh(new THREE.SphereGeometry(5.2, 24, 18), new THREE.MeshBasicMaterial({ color: 0xfff3cc }));
+      const starGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffb84d, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false }));
+      starGlow.scale.set(28, 28, 1);
+      contentGroup.add(starMesh, starGlow);
+    }
 
     const planets = getPlanetsForSystem(sys, reg);
     const rng = mulberry32(hashSeed("sys3d:" + sys.id));
@@ -1026,7 +969,11 @@ function initStarMap() {
       pGrp.position.copy(pos);
       const pCol = new THREE.Color(typeCols[pl.type] || 0x7dd3fc);
       const isRing = /ring|station|dyson|array|gate/i.test((pl.kind || "") + " " + pl.name);
-      const artSprite = pl.canon ? makeWorldArtSprite(pl.id, 13) : null;
+      let artSprite = pl.canon ? makeWorldArtSprite(pl.id, 13) : null;
+      if (!artSprite) {
+        const pa = procArt("planet", pl);
+        artSprite = pa ? makePaintedSprite(pa.url, pl.canon ? 13 : 7.2, "planet-art:" + pl.id) : null;
+      }
       if (artSprite) {
         pGrp.add(artSprite);
       } else if (isRing) {
@@ -1056,7 +1003,11 @@ function initStarMap() {
     const pCol = new THREE.Color(ownerColor(pl.owner));
     const isRing = /ring|station|dyson|array|gate/i.test((pl.kind || "") + " " + pl.name);
     const globe = new THREE.Group();
-    const artSprite = makeWorldArtSprite(pl.id, 30);
+    let artSprite = makeWorldArtSprite(pl.id, 30);
+    if (!artSprite) {
+      const pa = procArt("planet", pl);
+      artSprite = pa ? makePaintedSprite(pa.url, 32, "planet-art:" + pl.id) : null;
+    }
     if (artSprite) {
       // Keep the sprite outside the rotating globe so the painted world stays upright
       contentGroup.add(artSprite);
@@ -1559,6 +1510,34 @@ function initStarMap() {
       dist: camera.position.distanceTo(controls.target)
     })
   };
+
+  // Deep link from the Place Catalogue: #/starmap/at/<galaxy>/<region>/<system>/<planet>/<sector>
+  function openFromHash() {
+    const parts = (location.hash || "").replace(/^#\/?/, "").split("/");
+    if (parts[0] !== "starmap" || parts[1] !== "at") return;
+    const ids = parts.slice(2).map(decodeURIComponent);
+    const g = D.galaxies.find(x => x.id === ids[0]);
+    if (!g) return;
+    if (ids.length === 1) return enterGalaxy(g);
+    state.galaxy = g;
+    const r = getRegionsForGalaxy(g).find(x => x.id === ids[1]);
+    if (!r) return enterGalaxy(g);
+    if (ids.length === 2) return enterRegion(r);
+    state.region = r;
+    const sy = getSystemsForRegion(r, g).find(x => x.id === ids[2]);
+    if (!sy) return enterRegion(r);
+    if (ids.length === 3) return enterSystem(sy);
+    state.system = sy;
+    const pl = getPlanetsForSystem(sy, r).find(x => x.id === ids[3]);
+    if (!pl) return enterSystem(sy);
+    enterPlanet(pl);
+    if (ids.length >= 5) {
+      const sc = getSectorsForPlanet(pl).find(x => x.id === ids[4]);
+      if (sc) openHud({ id: sc.id, kind: "sector", name: sc.name, color: ownerColor(sc.owner), data: sc });
+    }
+  }
+  window.addEventListener("hashchange", () => setTimeout(openFromHash, 0));
+  setTimeout(openFromHash, 0);
 
   if ((location.hash || "").startsWith("#/starmap")) activate();
 }

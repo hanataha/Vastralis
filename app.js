@@ -39,7 +39,7 @@
   requestAnimationFrame(tickBg);
 
   // 2. Hash Router
-  const validViews = ["home", "starmap", "powers", "families", "races", "bestiary", "ranks", "ships", "guilds", "figures", "nobility", "resources", "economy", "market", "customs", "archive"];
+  const validViews = ["home", "starmap", "atlas", "powers", "families", "races", "bestiary", "ranks", "ships", "guilds", "figures", "nobility", "resources", "economy", "market", "customs", "archive"];
   const views = document.querySelectorAll(".view");
   const navLinks = document.querySelectorAll(".nav-links a");
   const tabLinks = document.querySelectorAll(".mobile-tabbar a, .mobile-tabbar button");
