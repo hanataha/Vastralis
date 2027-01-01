@@ -176,7 +176,7 @@
             '<option value="name"' + (state.sort === "name" ? " selected" : "") + '>Sort: Name A–Z</option>' +
           "</select>" +
         "</div>" +
-        '<div class="ship-count-bar"><span>Showing <strong>' + list.length + "</strong> of " + S.models.length + ' models · ' + S.models.filter(function(m){return !!m.img;}).length + ' concept art, ' + S.models.filter(function(m){return !m.img;}).length + ' silhouettes</span>' +
+        '<div class="ship-count-bar"><span>Showing <strong>' + list.length + "</strong> of " + S.models.length + ' models · ' + S.models.filter(function(m){return !!m.img;}).length + ' concept art</span>' +
           (state.q || state.cls !== "all" || state.role !== "all" || state.maker !== "all" || state.grade !== "all" || state.op !== "all" ? '<button type="button" class="chip" id="ship-reset">Reset</button>' : "") +
         "</div>" +
       "</div>" +

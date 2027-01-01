@@ -1493,7 +1493,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "The tireless workhorse of Archduke Marcus Valcrest's 4th and 7th Imperial Fleets—less ornate than Aurelion ships, built to take a beating and keep firing.",
    "notableShips": "INS 'Bastion-Spear', hero of three Crimson Tide border clashes.",
-   "img": null
+   "img": "assets/ships/andaris-destroyer.webp"
   },
   {
    "id": "eclipse-interdictor",
@@ -1524,7 +1524,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Canon Noctis Umbral Kingdom interdictor—hides dark along trade lanes and yanks entire convoys out of Fold-Drive straight into a Wraith Cruiser kill-box.",
    "notableShips": "'Shadow-Net', dreaded by frontier smugglers.",
-   "img": null
+   "img": "assets/ships/eclipse-interdictor.webp"
   },
   {
    "id": "guild-rescue-destroyer",
@@ -1556,7 +1556,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Funded by the 15% escrow and rescue insurance cut on every Iron Contract—answers distress pings even inside active warzones.",
    "notableShips": "Arbiter Juno Hale's flagship 'Iron-Oath'.",
-   "img": null
+   "img": "assets/ships/guild-rescue-destroyer.webp"
   },
   {
    "id": "specter-destroyer",
@@ -1587,7 +1587,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Surviving Twin-Flame War destroyers stripped of transponders; drift dead among the Graveyard of Stars until a Hollow Court client wires payment.",
    "notableShips": "Captain Noll's stealth raider 'Ashen-Vow'.",
-   "img": null
+   "img": "assets/ships/specter-destroyer.webp"
   },
   {
    "id": "vanguard-rail-cruiser",
@@ -1775,7 +1775,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Patrols Marrow Consolidated's 14 company-owned star systems and enforces 'contract compliance' on frontier mining worlds.",
    "notableShips": "Chairman Viktor Marrow's corporate flagship 'Quarterly Dividend'.",
-   "img": null
+   "img": "assets/ships/ledger-enforcer-cruiser.webp"
   },
   {
    "id": "guild-hall-cruiser",
@@ -1807,7 +1807,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Serves as a mobile mercenary hall and neutral staging dock during frontier campaigns—complete with bar, med-bay, armory, and contract board.",
    "notableShips": "Guildmaster Garrick's mobile hall 'Iron-Standard'.",
-   "img": null
+   "img": "assets/ships/guild-hall-cruiser.webp"
   },
   {
    "id": "solar-lance-cruiser",
@@ -1839,7 +1839,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "The gilded fist of Imperial Marquises and toll-barons—fast enough to catch raiders, strong enough to hold a Lattice gate alone.",
    "notableShips": "Duchess Isadora Seraphine's toll-flagship 'Golden Toll'.",
-   "img": null
+   "img": "assets/ships/solar-lance-cruiser.webp"
   },
   {
    "id": "gilded-hull-freighter",
@@ -1905,7 +1905,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Chews whole metallic asteroids into star-steel ingots while in transit between Kharn Deep and Kharos Forge.",
    "notableShips": "'Deep-Delver IV'.",
-   "img": null
+   "img": "assets/ships/forge-barge-hauler.webp"
   },
   {
    "id": "quantum-vault-ship",
@@ -1936,7 +1936,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Carries physical gold reserves backing the 100 AC/gram peg and dual-key quantum clearing backups between galaxy vaults.",
    "notableShips": "Vault Warden Korv's armored flagship 'Gold-Peg One'.",
-   "img": null
+   "img": "assets/ships/quantum-vault-ship.webp"
   },
   {
    "id": "chainmaster-hulk",
@@ -1967,7 +1967,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Notorious unmarked haulers hunted on sight by Federal Marshals, Iron Contract liberation squads, and even Rook Syndicate captains.",
    "notableShips": "Broker Malakor's shifting command hulk 'Iron-Ledger'.",
-   "img": null
+   "img": "assets/ships/chainmaster-hulk.webp"
   },
   {
    "id": "aegis-carrier",
@@ -2124,7 +2124,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Canon Axiom Collective carrier—unleashes shimmering silver clouds of billions of micro-drones that dismantle enemy ships down to base atoms.",
    "notableShips": "'Fractal-Zero', guarding the approaches to the Silent Gate.",
-   "img": null
+   "img": "assets/ships/fractal-swarm-carrier.webp"
   },
   {
    "id": "twin-flame-relict-bb",
@@ -2155,7 +2155,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Deserter Twin-Flame War capital hull kept alive by generations of Ghost Fleet crews—the ultimate deniable mercenary hammer.",
    "notableShips": "Commodore Ilyra Vane's flagship 'Silent Peace'; Commodore Drex's 'Ashen-Crown'.",
-   "img": null
+   "img": "assets/ships/twin-flame-relict-bb.webp"
   },
   {
    "id": "sovereign-dreadnought",
@@ -2218,7 +2218,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Built only in small numbers by Senate authorization—each serves as the indestructible command anchor for a Federal Starfleet.",
    "notableShips": "FNS 'Unity of Two Hundred'.",
-   "img": null
+   "img": "assets/ships/concord-dreadnought.webp"
   },
   {
    "id": "pyre-overlord-dreadnought",
@@ -2249,7 +2249,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "Only six exist in the Draconic Ascendancy; each is claimed by right of single combat among System-class Pyre-Lords.",
    "notableShips": "'Crucible Eternal', flagship of the Ember-Wyrm Reach.",
-   "img": null
+   "img": "assets/ships/pyre-overlord-dreadnought.webp"
   },
   {
    "id": "solenne-ark-dreadnought",
@@ -2280,7 +2280,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "A mobile orbital cathedral whose photonic choir can be seen glowing like a second dawn from the surface of besieged planets.",
    "notableShips": "'Dawnspire Eternal'.",
-   "img": null
+   "img": "assets/ships/solenne-ark-dreadnought.webp"
   },
   {
    "id": "anvil-siege-titan",
@@ -2374,7 +2374,7 @@ window.VASTRALIS_SHIPS = {
    ],
    "lore": "A floating geometric artificial moon that doubles as a mobile Axiom capital node and predictive war-room.",
    "notableShips": "'Zero-Point-Beta', positioned one jump from the Silent Gate.",
-   "img": null
+   "img": "assets/ships/axiom-monolith-ark.webp"
   },
   {
    "id": "architect-ark-planetoid",
