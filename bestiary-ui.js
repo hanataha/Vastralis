@@ -83,7 +83,7 @@
       '<div class="bx-sortrow"><span id="bx-count">' + list.length + " of " + M.length + ' monsters</span><label>Sort <select id="bx-sort">' +
         [["rank", "Rank ↑"], ["rank-desc", "Rank ↓"], ["name", "Name"], ["size", "Size"], ["bounty", "Bounty"], ["drop", "Drop value"]].map(o => '<option value="' + o[0] + '"' + (state.sort === o[0] ? " selected" : "") + ">" + o[1] + "</option>").join("") + "</select></label></div>" +
       '<div class="bx-grid" id="bx-grid">' + (list.map(card).join("") || '<p class="muted-note">No monsters match.</p>') + "</div>" +
-      '<p class="muted-note bx-foot">Painted art: ' + M.filter(m => m.art).length + " monsters. The rest show class silhouettes until painted.</p>";
+      '<p class="muted-note bx-foot">Painted art: ' + M.filter(m => m.art).length + (M.every(m => m.art) ? " of " + M.length + " monsters.</p>" : " monsters. The rest show class silhouettes until painted.</p>");
     const q = document.getElementById("bx-q");
     q.addEventListener("input", () => { state.q = q.value; refreshGrid(); });
     document.getElementById("bx-ftoggle").addEventListener("click", () => { state.openFilters = !state.openFilters; root.querySelector(".bx-filters").classList.toggle("hidden", !state.openFilters); });

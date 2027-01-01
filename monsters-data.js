@@ -3888,8 +3888,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Deep Lantern-Fish"
    ],
-   "img": "assets/monsters/lantern-fish-of-the-void.webp",
-   "art": false,
+   "img": "assets/monsters/lantern-fish-of-the-void.webp?v=4",
+   "art": true,
    "habitatGroups": [
     "lanes",
     "nebulae"
@@ -3956,8 +3956,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Market Neon-Leech"
    ],
-   "img": "assets/monsters/neon-leech.webp",
-   "art": false,
+   "img": "assets/monsters/neon-leech.webp?v=4",
+   "art": true,
    "habitatGroups": [
     "docks"
    ],
@@ -4024,8 +4024,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Twin Grave-Wisp"
    ],
-   "img": "assets/monsters/grave-wisp.webp",
-   "art": false,
+   "img": "assets/monsters/grave-wisp.webp?v=4",
+   "art": true,
    "habitatGroups": [
     "wrecks"
    ],
@@ -4092,8 +4092,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Resin Amber-Jelly"
    ],
-   "img": "assets/monsters/amber-jelly.webp",
-   "art": false,
+   "img": "assets/monsters/amber-jelly.webp?v=4",
+   "art": true,
    "habitatGroups": [
     "lanes"
    ],
@@ -4161,8 +4161,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Chorus Signal-Siren"
    ],
-   "img": "assets/monsters/signal-siren.webp",
-   "art": false,
+   "img": "assets/monsters/signal-siren.webp?v=4",
+   "art": true,
    "habitatGroups": [
     "docks",
     "lanes"
@@ -4230,8 +4230,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Pack Bone-Cricket"
    ],
-   "img": "assets/monsters/bone-cricket.webp",
-   "art": false,
+   "img": "assets/monsters/bone-cricket.webp?v=4",
+   "art": true,
    "habitatGroups": [
     "wrecks",
     "worlds"
@@ -4298,8 +4298,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Forge Rust-Drake"
    ],
-   "img": "assets/monsters/rust-drake-pup.webp",
-   "art": false,
+   "img": "assets/monsters/rust-drake-pup.webp?v=4",
+   "art": true,
    "habitatGroups": [
     "wrecks",
     "worlds"
@@ -4367,8 +4367,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Bloom Canopy-Stalker"
    ],
-   "img": "assets/monsters/canopy-stalker.webp",
-   "art": false,
+   "img": "assets/monsters/canopy-stalker.webp?v=4",
+   "art": true,
    "habitatGroups": [
     "belts",
     "worlds"
@@ -4438,8 +4438,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Queen Ore-Wasp"
    ],
-   "img": "assets/monsters/ore-wasp-swarm.webp",
-   "art": false,
+   "img": "assets/monsters/ore-wasp-swarm.webp?v=4",
+   "art": true,
    "habitatGroups": [
     "docks",
     "belts"
@@ -4507,8 +4507,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Twin Mirror-Shade"
    ],
-   "img": "assets/monsters/mirror-shade.webp",
-   "art": false,
+   "img": "assets/monsters/mirror-shade.webp?v=4",
+   "art": true,
    "habitatGroups": [
     "docks"
    ],
@@ -4586,8 +4586,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Toll-Hound Pack"
    ],
-   "img": "assets/monsters/toll-hound.webp",
-   "art": false,
+   "img": "assets/monsters/toll-hound.webp?v=4",
+   "art": true,
    "habitatGroups": [
     "lanes"
    ],
@@ -4653,8 +4653,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Abyssal Reef-Serpent"
    ],
-   "img": "assets/monsters/reef-serpent.webp",
-   "art": false,
+   "img": "assets/monsters/reef-serpent.webp?v=4",
+   "art": true,
    "habitatGroups": [
     "worlds",
     "deep"
@@ -4722,8 +4722,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Thunder Storm-Roc"
    ],
-   "img": "assets/monsters/storm-roc.webp",
-   "art": false,
+   "img": "assets/monsters/storm-roc.webp?v=4",
+   "art": true,
    "habitatGroups": [
     "stellar",
     "worlds"
@@ -4791,8 +4791,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Radiant Flux-Bloom"
    ],
-   "img": "assets/monsters/flux-bloom-beast.webp",
-   "art": false,
+   "img": "assets/monsters/flux-bloom-beast.webp?v=4",
+   "art": true,
    "habitatGroups": [
     "belts"
    ],
@@ -4869,8 +4869,8 @@ window.VASTRALIS_MONSTERS = {
    "variants": [
     "Foundry Brood"
    ],
-   "img": "assets/monsters/sentinel-drone-brood.webp",
-   "art": false,
+   "img": "assets/monsters/sentinel-drone-brood.webp?v=4",
+   "art": true,
    "habitatGroups": [
     "wrecks"
    ],
