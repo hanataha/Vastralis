@@ -1033,6 +1033,15 @@ function initStarMap() {
       const pin = new THREE.Mesh(new THREE.OctahedronGeometry(sc.canon ? 0.95 : 0.65, 0), new THREE.MeshBasicMaterial({ color: sc.canon ? 0xffd859 : pCol }));
       pin.position.copy(pos);
       contentGroup.add(pin);
+      const sectorArt = procArt("sector", sc, pl);
+      if (sectorArt && !sectorArt.painted) {
+        const sectorSprite = makePaintedSprite(sectorArt.url, 5.2, "sector-art:" + sc.id);
+        if (sectorSprite) {
+          sectorSprite.position.copy(pos);
+          pin.visible = false;
+          contentGroup.add(sectorSprite);
+        }
+      }
       state.interactives.push({ id: sc.id, kind: "sector", name: sc.name, pos, color: sc.canon ? "#ffd859" : "#" + pCol.getHexString(), priority: sc.canon ? 4 : 2, data: sc, obj: pin });
     });
   }
