@@ -31,7 +31,7 @@ function initStarMap() {
     if (fallbackEl) fallbackEl.classList.remove("hidden");
     return;
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setClearColor(0x02040b, 1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.domElement.style.display = "block";
@@ -271,6 +271,20 @@ function initStarMap() {
         _pos: [Math.cos(ang) * rad, (rng() - 0.5) * 8, Math.sin(ang) * rad]
       });
     }
+    // Staggered layout: every region has its own space and fits a portrait phone
+    const n = list.length;
+    const cols = n <= 9 ? 3 : 4;
+    const rows = Math.ceil(n / cols);
+    list.forEach((rg, idx) => {
+      const row = Math.floor(idx / cols);
+      const inRow = row === rows - 1 ? n - row * cols : cols;
+      const col = idx - row * cols;
+      const spacingX = 14.5;
+      const stagger = inRow === cols ? (row % 2 ? 2.4 : -2.4) : 0;
+      const x = (col - (inRow - 1) / 2) * spacingX + stagger;
+      const z = (row - (rows - 1) / 2) * 16.5;
+      rg._pos = [x, 0, z];
+    });
     cache.regions[gal.id] = list;
     return list;
   }
@@ -530,6 +544,7 @@ function initStarMap() {
     legendPanel?.classList.add("hidden");
     hudPanel.classList.remove("hidden");
     if (item.kind !== "power") hudPanel.classList.remove("power-focus");
+    hudPanel.classList.toggle("galaxy-focus", state.level === "galaxy");
 
     const d = item.data || {};
     document.getElementById("hud-level-tag").textContent = (item.kind || "OBJECT").toUpperCase() + (d.uncharted ? " // MINOR · PROCEDURAL" : " // CANON REGISTRY");
@@ -928,37 +943,35 @@ function initStarMap() {
 
     const regions = getRegionsForGalaxy(gal);
     const ico = new THREE.IcosahedronGeometry(1, 1);
-    const zones = new THREE.InstancedMesh(ico, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.46, depthWrite: false }), regions.length);
-    const wires = new THREE.InstancedMesh(ico, new THREE.MeshBasicMaterial({ wireframe: true, transparent: true, opacity: 0.36 }), regions.length);
-    const ringGeo = new THREE.TorusGeometry(1.12, 0.22, 8, 36);
+    const zones = new THREE.InstancedMesh(ico, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.38, depthWrite: false }), regions.length);
+    const wires = new THREE.InstancedMesh(ico, new THREE.MeshBasicMaterial({ wireframe: true, transparent: true, opacity: 0.55, depthWrite: false }), regions.length);
+    // Thin owner-colored border ring; no dark backing disc that hides the galaxy
+    const ringGeo = new THREE.TorusGeometry(1.12, 0.1, 6, 48);
     ringGeo.rotateX(Math.PI / 2);
-    const rings = new THREE.InstancedMesh(ringGeo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 1 }), regions.length);
-    const darkGeo = new THREE.TorusGeometry(1.12, 0.34, 8, 36);
-    darkGeo.rotateX(Math.PI / 2);
-    const darkRings = new THREE.InstancedMesh(darkGeo, new THREE.MeshBasicMaterial({ color: 0x02050d, transparent: true, opacity: 0.88 }), regions.length);
+    const rings = new THREE.InstancedMesh(ringGeo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 1, depthWrite: false }), regions.length);
 
     const m = new THREE.Matrix4();
     regions.forEach((rg, i) => {
       const pos = new THREE.Vector3(...rg._pos);
-      const s = rg.canon ? 4.8 : 3.4;
-      m.makeScale(s, s * 0.65, s).setPosition(pos);
+      const size = rg.canon ? 4.2 : 3.0;
+      m.makeScale(size, size * 0.65, size).setPosition(pos);
       zones.setMatrixAt(i, m);
       wires.setMatrixAt(i, m);
       const col = new THREE.Color(rg.color);
       zones.setColorAt(i, col);
       wires.setColorAt(i, col);
-      m.makeScale(s * 1.05, s * 1.05, s * 1.05).setPosition(pos);
+      m.makeScale(size * 1.05, size * 1.05, size * 1.05).setPosition(pos);
       rings.setMatrixAt(i, m);
-      darkRings.setMatrixAt(i, m);
       rings.setColorAt(i, col);
       state.interactives.push({
         id: rg.id, kind: "region", name: rg.name, pos, color: rg.color,
         priority: rg.canon ? 4 : 1, isCapital: rg.canon && i === 0, data: rg
       });
     });
-    darkRings.renderOrder = 1;
-    rings.renderOrder = 2;
-    contentGroup.add(zones, wires, darkRings, rings);
+    zones.renderOrder = 1;
+    wires.renderOrder = 2;
+    rings.renderOrder = 3;
+    contentGroup.add(zones, wires, rings);
   }
 
   // ---------- Level 2: Region -> Star Systems ----------
@@ -1160,7 +1173,37 @@ function initStarMap() {
     buildGalaxyScene(gal);
     renderBreadcrumbs();
     openHud({ id: gal.id, kind: "galaxy", name: gal.name, isCapital: !gal.generated, color: ownerColor(galaxyOwnerInfo(gal.id).shares[0][0]), data: gal });
-    flyTo(new THREE.Vector3(0, 0, 8), 118, 0.35, 0.76, 750);
+    const f = frameGalaxy(gal);
+    flyTo(f.center, f.dist, 0, f.polar, 750);
+  }
+
+  function frameGalaxy(gal) {
+    const w = container.clientWidth || 390, h = container.clientHeight || 560;
+    const lr = labelsLayer.getBoundingClientRect();
+    const q = lr.width / (labelsLayer.clientWidth || w) || 1;
+    const topbar = document.querySelector(".map-topbar");
+    const top = topbar ? Math.max(4, (topbar.getBoundingClientRect().bottom - lr.top) / q + 6) : 4;
+    const bottom = hudPanel && !hudPanel.classList.contains("hidden") ? Math.max(top + 80, h - hudPanel.offsetHeight - 10) : h - 10;
+    const regions = getRegionsForGalaxy(gal);
+    const box = new THREE.Box3();
+    regions.forEach(r => box.expandByPoint(new THREE.Vector3(...r._pos)));
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    const polar = 0.62;
+    const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+    const aspect = w / Math.max(1, h);
+    // Reserve room around each marker for its label
+    const availW = Math.max(120, w - 100);
+    const availH = Math.max(120, bottom - top - 42);
+    const distH = ((size.x || 30) / 2) / (tanV * aspect * (availW / w));
+    const distV = (((size.z || 30) * Math.cos(polar)) / 2) / (tanV * (availH / h));
+    const dist = Math.max(42, Math.min(controls.maxDistance, Math.max(distH, distV)));
+    // Move the group to the middle of the free area
+    const desiredY = (top + bottom) / 2;
+    const offsetPx = h / 2 - desiredY;
+    const worldPerPx = (2 * dist * tanV) / h;
+    center.z += (offsetPx * worldPerPx) / Math.max(0.35, Math.cos(polar));
+    return { center, dist, polar };
   }
 
   function enterRegion(reg) {
@@ -1202,6 +1245,28 @@ function initStarMap() {
 
   // ---------- Labels with Guaranteed Focus Placement & Declutter ----------
   const labelPool = [];
+  const leaderSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  leaderSvg.setAttribute("class", "map3d-leaders");
+  leaderSvg.setAttribute("aria-hidden", "true");
+  labelsLayer.appendChild(leaderSvg);
+  const leaderLines = [];
+
+  function drawLeader(i, x1, y1, x2, y2, color) {
+    let line = leaderLines[i];
+    if (!line) {
+      line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("stroke-width", "1");
+      line.setAttribute("opacity", "0.75");
+      leaderSvg.appendChild(line);
+      leaderLines.push(line);
+    }
+    line.setAttribute("x1", x1.toFixed(1));
+    line.setAttribute("y1", y1.toFixed(1));
+    line.setAttribute("x2", x2.toFixed(1));
+    line.setAttribute("y2", y2.toFixed(1));
+    line.setAttribute("stroke", color);
+    line.style.display = "";
+  }
 
   function labelSubtitle(it) {
     if (it.kind === "galaxy" && state.level === "reach") {
@@ -1214,14 +1279,123 @@ function initStarMap() {
     return "";
   }
 
+  function syncRegionLabels() {
+    const w = container.clientWidth || 390, h = container.clientHeight || 560;
+    const lr = labelsLayer.getBoundingClientRect();
+    const q = lr.width / (labelsLayer.clientWidth || w) || 1;
+    const ctl = document.querySelector(".map-topbar");
+    const top = ctl ? Math.max(4, (ctl.getBoundingClientRect().bottom - lr.top) / q + 3) : 4;
+    let bottom = h - 4;
+    if (hudPanel && !hudPanel.classList.contains("hidden")) {
+      const hr = hudPanel.getBoundingClientRect();
+      // A narrow side panel on desktop does not cover the whole width
+      if (hr.width / q > w * 0.65) bottom = Math.max(top + 30, (hr.top - lr.top) / q - 4);
+    }
+    leaderSvg.setAttribute("viewBox", "0 0 " + w + " " + h);
+
+    const items = state.interactives.map(it => {
+      const p = it.pos.clone().project(camera);
+      return { it, x: (p.x * 0.5 + 0.5) * w, y: (-p.y * 0.5 + 0.5) * h, z: p.z };
+    }).filter(e => e.z < 1 && e.x >= 0 && e.x <= w && e.y >= top - 8 && e.y <= bottom + 8);
+
+    const entries = items.map(e => {
+      const it = e.it;
+      return { ...e, prio: state.selected && state.selected.id === it.id ? 10 : (it.priority || 1) };
+    });
+    entries.sort((a, b) => b.prio - a.prio || a.y - b.y);
+
+    const placed = [];
+    // Keep other region markers reasonably visible by adding a small penalty near markers
+    const overlap = (l, t, bw, bh, r) => {
+      const ox = Math.min(l + bw + 2, r.l + r.w + 2) - Math.max(l - 2, r.l - 2);
+      const oy = Math.min(t + bh + 1, r.t + r.h + 1) - Math.max(t - 1, r.t - 1);
+      return ox > 0 && oy > 0 ? ox * oy : 0;
+    };
+    let used = 0;
+    for (const e of entries) {
+      const it = e.it;
+      let el = labelPool[used];
+      if (!el) {
+        el = document.createElement("button");
+        el.type = "button";
+        el.className = "map3d-label";
+        labelsLayer.appendChild(el);
+        labelPool.push(el);
+      }
+      const owner = (OWNER_SHORT[it.data.owner] || it.data.owner || "");
+      const title = (it.isCapital ? "👑 " : "") + it.name;
+      const subText = "— " + owner;
+      const key = "region|" + it.id + "|" + title + "|" + subText;
+      if (el.dataset.content !== key) {
+        el.dataset.content = key;
+        el.innerHTML = "";
+        const t1 = document.createElement("span"); t1.textContent = title;
+        const t2 = document.createElement("small"); t2.className = "map3d-sub"; t2.textContent = subText; t2.style.color = it.color;
+        el.appendChild(t1); el.appendChild(t2);
+      }
+      el.className = "map3d-label region-label" + (it.data.canon ? " region-canon" : "");
+      el.style.display = "flex";
+      const bw = el.offsetWidth || 80, bh = el.offsetHeight || 26;
+
+      const clampL = l => Math.max(3, Math.min(l, w - 3 - bw));
+      const clampT = t => Math.max(top, Math.min(t, bottom - bh));
+      let best = null, bestScore = Infinity;
+      // Search expanding rings around the marker and choose the closest free spot
+      const candidates = [[e.x - bw / 2, e.y + 9], [e.x - bw / 2, e.y - bh - 9], [e.x - bw / 2, e.y - bh / 2]];
+      for (let radius = 24; radius <= 240; radius += 18) {
+        const steps = Math.max(8, Math.round(radius / 9));
+        for (let k = 0; k < steps; k++) {
+          const a = (k / steps) * Math.PI * 2;
+          candidates.push([e.x + Math.cos(a) * radius * 1.15 - bw / 2, e.y + Math.sin(a) * radius - bh / 2]);
+        }
+      }
+      for (const [cl, ct] of candidates) {
+        const l = clampL(cl), t = clampT(ct);
+        const cx = l + bw / 2, cy = t + bh / 2;
+        const d = Math.hypot((cx - e.x) * 0.75, cy - e.y);
+        if (d >= bestScore && best && best.free) continue;
+        let area = 0;
+        for (const r of placed) area += overlap(l, t, bw, bh, r);
+        let markerPenalty = 0;
+        for (const o of items) {
+          if (o.it !== it && o.x > l && o.x < l + bw && o.y > t && o.y < t + bh) markerPenalty += 18;
+        }
+        const score = d + markerPenalty + area * 20;
+        if (score < bestScore) {
+          bestScore = score;
+          best = { l, t, free: area === 0 };
+        }
+        // First two candidates are directly attached to the marker
+        if (best.free && candidates.indexOf(candidates[0]) === 0 && d < 30 && markerPenalty === 0) break;
+      }
+      const l = best.l, t = best.t;
+      placed.push({ l, t, w: bw, h: bh });
+      el.style.transform = "translate(" + Math.round(l) + "px, " + Math.round(t) + "px)";
+      el.style.opacity = "1";
+      el.style.borderColor = state.selected && state.selected.id === it.id ? "#ffffff" : it.color;
+      el.dataset.itemId = it.id;
+
+      const lx = Math.max(l, Math.min(e.x, l + bw));
+      const ly = Math.max(t, Math.min(e.y, t + bh));
+      if (Math.hypot(lx - e.x, ly - e.y) > 14) drawLeader(used, e.x, e.y, lx, ly, it.color);
+      else drawLeader(used, e.x, e.y, e.x, e.y, it.color);
+      used++;
+    }
+    for (let i = used; i < labelPool.length; i++) labelPool[i].style.display = "none";
+    for (let i = used; i < leaderLines.length; i++) leaderLines[i].style.display = "none";
+  }
+
   function syncLabels() {
+    if (state.level === "galaxy") { syncRegionLabels(); return; }
+    for (const line of leaderLines) line.style.display = "none";
     const w = container.clientWidth || 390;
     const h = container.clientHeight || 560;
     let topSafe = 4;
     const ctl = document.querySelector(".map-topbar");
     if (ctl) {
       const cr = ctl.getBoundingClientRect(), lr = labelsLayer.getBoundingClientRect();
-      topSafe = Math.max(4, cr.bottom - lr.top + 4);
+      const q = lr.width / (labelsLayer.clientWidth || w) || 1;
+      topSafe = Math.max(4, (cr.bottom - lr.top) / q + 4);
     }
     const hudTop = (hudPanel && !hudPanel.classList.contains("hidden")) ? Math.max(topSafe + 40, h - hudPanel.offsetHeight - 6) : h - 4;
     const fid = state.level === "reach" ? state.focusedPowerId : null;
@@ -1279,6 +1453,8 @@ function initStarMap() {
       } else {
         el.textContent = title;
       }
+      el.className = "map3d-label";
+      delete el.dataset.content;
       el.style.display = "flex";
       const boxW = el.offsetWidth || 96;
       const boxH = el.offsetHeight || 22;
@@ -1375,8 +1551,9 @@ function initStarMap() {
 
   function handleCanvasTap(clientX, clientY) {
     const rect = renderer.domElement.getBoundingClientRect();
+    const zoom = window.VASTRALIS_UI_ZOOM || 1;
     const tx = clientX - rect.left, ty = clientY - rect.top;
-    let best = null, bestD = 38;
+    let best = null, bestD = 38 * zoom;
     for (const it of state.interactives) {
       const p = (it.obj ? it.obj.position : it.pos).clone().project(camera);
       if (p.z >= 1) continue;
@@ -1492,13 +1669,19 @@ function initStarMap() {
 
   // ---------- Resize & Animation Loop ----------
   function resize() {
+    // CSS pixels define the canvas layout; pixel ratio only affects the drawing buffer.
     const w = container.clientWidth || window.innerWidth || 390;
     const h = container.clientHeight || 560;
+    const ratio = Math.min(Math.max(window.devicePixelRatio || 1, (window.devicePixelRatio || 1) * (window.VASTRALIS_UI_ZOOM || 1)), 2);
+    if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
     camera.aspect = w / Math.max(1, h);
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
   }
   window.addEventListener("resize", resize);
+  if (window.ResizeObserver) {
+    new ResizeObserver(() => { if (container.clientWidth && container.clientHeight) resize(); }).observe(container);
+  }
 
   let running = false, rafId = 0, fps = 60, frameCount = 0, fpsTime = performance.now(), labelTick = 0;
 

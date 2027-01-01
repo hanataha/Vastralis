@@ -10,6 +10,40 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@400;600&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      var root = document.documentElement;
+      function update() {
+        var s = window.screen || {};
+        var sw = s.width || 0, sh = s.height || 0;
+        var shortSide = Math.min(sw, sh), longSide = Math.max(sw, sh);
+        var touch = !!(window.matchMedia && (matchMedia("(pointer: coarse)").matches || matchMedia("(any-pointer: coarse)").matches)) || navigator.maxTouchPoints > 0;
+        // Layout width only; never derive breakpoints from device pixels.
+        var vw = document.documentElement.clientWidth || window.innerWidth;
+        var vh = document.documentElement.clientHeight || window.innerHeight;
+        var portrait = window.innerHeight >= window.innerWidth;
+        var target = portrait ? shortSide : longSide;
+        var force = !!touch && shortSide > 0 && shortSide <= 600 && vw >= 640 && vw > target * 1.35;
+        root.classList.toggle("phone-desktop", force);
+        window.VASTRALIS_UI_ZOOM = 1;
+        if (force) {
+          var z = vw / target;
+          window.VASTRALIS_UI_ZOOM = z;
+          root.style.setProperty("--phone-zoom", String(z));
+          root.style.setProperty("--phone-vw", (vw / z) + "px");
+          root.style.setProperty("--phone-vh", (vh / z) + "px");
+        } else {
+          root.style.removeProperty("--phone-zoom");
+          root.style.removeProperty("--phone-vw");
+          root.style.removeProperty("--phone-vh");
+        }
+      }
+      update();
+      window.addEventListener("resize", update, true);
+      window.addEventListener("orientationchange", update);
+      document.addEventListener("DOMContentLoaded", update);
+    })();
+  </script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
