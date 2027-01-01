@@ -46,6 +46,11 @@
         <a href="#/ships" data-nav="ships">Ships</a>
         <a href="#/guilds" data-nav="guilds">Guilds</a>
         <a href="#/figures" data-nav="figures">Figures</a>
+        <a href="#/nobility" data-nav="nobility">Nobility</a>
+        <a href="#/resources" data-nav="resources">Resources</a>
+        <a href="#/economy" data-nav="economy">Economy</a>
+        <a href="#/market" data-nav="market">Trade</a>
+        <a href="#/customs" data-nav="customs">Customs</a>
         <a href="#/archive" data-nav="archive">Archive</a>
       </nav>
     </div>
@@ -86,7 +91,12 @@
           <a href="#/ships" class="nav-tile"><span class="tile-k">07</span><strong>Ship Classes</strong><small>Skiff to Titan size comparison</small></a>
           <a href="#/guilds" class="nav-tile"><span class="tile-k">08</span><strong>Guilds &amp; Underworld</strong><small>10 guilds, economy &amp; 10 syndicates</small></a>
           <a href="#/figures" class="nav-tile"><span class="tile-k">09</span><strong>Notable Figures</strong><small>24 rulers, hunters &amp; legends</small></a>
-          <a href="#/archive" class="nav-tile"><span class="tile-k">10</span><strong>Glossary &amp; Canon</strong><small>Searchable terms, eras &amp; log</small></a>
+          <a href="#/nobility" class="nav-tile"><span class="tile-k">10</span><strong>Nobility &amp; Royalty</strong><small>Title ladder, crests &amp; hierarchies</small></a>
+          <a href="#/resources" class="nav-tile"><span class="tile-k">11</span><strong>Resources</strong><small>18 minerals, alloys &amp; exotics</small></a>
+          <a href="#/economy" class="nav-tile"><span class="tile-k">12</span><strong>Economy &amp; Prices</strong><small>1 g Gold = 100 AC, currencies &amp; costs</small></a>
+          <a href="#/market" class="nav-tile"><span class="tile-k">13</span><strong>Trade Terminal</strong><small>Live price board, sparklines &amp; FX</small></a>
+          <a href="#/customs" class="nav-tile"><span class="tile-k">14</span><strong>Customs &amp; Life</strong><small>Common sense, taboos &amp; etiquette</small></a>
+          <a href="#/archive" class="nav-tile"><span class="tile-k">15</span><strong>Glossary &amp; Canon</strong><small>Searchable terms, eras &amp; log</small></a>
         </div>
       </div>
 
@@ -108,6 +118,7 @@
             <button type="button" class="hud-btn" id="map-zoom-in" title="Zoom in">+</button>
             <button type="button" class="hud-btn" id="map-zoom-out" title="Zoom out">−</button>
             <button type="button" class="hud-btn" id="map-reset" title="Reset view">⟲</button>
+            <select id="map-seat-jump" class="hud-btn hud-select-mini" aria-label="Jump to Capital or Seat"><option value="">Jump to Capital / Seat…</option></select>
             <button type="button" class="hud-btn hud-btn-accent" id="map-lore-toggle">Lore</button>
           </div>
         </div>
@@ -207,6 +218,7 @@
           <h2>Space-Monster Bestiary</h2>
           <p>Rated on the Universal Rank Standard from F-rank dock pests to Galaxy-class Void Leviathans.</p>
         </div>
+        <input type="search" id="bestiary-search" class="hud-input" placeholder="Search 42 monsters by name, habitat, or drops..." />
         <div id="bestiary-filters" class="pill-bar"></div>
         <div id="bestiary-list" class="card-grid"></div>
       </div>
@@ -289,6 +301,96 @@
       </div>
     </section>
 
+
+    <!-- NOBILITY & ROYALTY -->
+    <section class="view" data-view="nobility" id="view-nobility">
+      <div class="container page-pad">
+        <div class="page-head">
+          <span class="hud-badge">PEERAGE &amp; CROWN // GOVERNANCE</span>
+          <h2>Ranks, Nobility &amp; Royalty</h2>
+          <p>Imperial succession, the full noble title ladder from Emperor to landless courtier, Holo-Crests, and the equivalent hierarchies of all ten Great Powers.</p>
+        </div>
+        <div id="nobility-root"></div>
+      </div>
+    </section>
+
+    <!-- RESOURCES -->
+    <section class="view" data-view="resources" id="view-resources">
+      <div class="container page-pad">
+        <div class="page-head">
+          <span class="hud-badge">EXTRACTION &amp; SYNTHESIS // 18 MATERIALS</span>
+          <h2>Resources &amp; Exotic Materials</h2>
+          <p>Famous metals, Flux crystals, gases, organic elixirs, and mythic Precursor alloys powering the Known Reach.</p>
+        </div>
+        <div class="filter-row">
+          <input type="search" id="res-search" class="hud-input" placeholder="Search mineral, source, or use..." />
+          <select id="res-rarity" class="hud-select" aria-label="Filter by rarity">
+            <option value="all">All Rarities</option>
+            <option value="Common">Common</option>
+            <option value="Uncommon">Uncommon</option>
+            <option value="Rare">Rare</option>
+            <option value="Very Rare">Very Rare</option>
+            <option value="Mythic">Mythic</option>
+          </select>
+        </div>
+        <div id="resources-list" class="card-grid"></div>
+      </div>
+    </section>
+
+    <!-- ECONOMY & PRICE GUIDE -->
+    <section class="view" data-view="economy" id="view-economy">
+      <div class="container page-pad">
+        <div class="page-head">
+          <span class="hud-badge">CELESTIAL EXCHANGE // 1 g GOLD = 100 AC</span>
+          <h2>Economy, Currencies &amp; Price Guide</h2>
+          <p>Interstellar Astral Credits (AC), fixed gold reference peg, 8 local currencies, common-sense prices from street noodles to Titans, wages, and taxes.</p>
+        </div>
+        <div id="economy-root"></div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE TRADE TERMINAL -->
+    <section class="view" data-view="market" id="view-market">
+      <div class="container page-pad">
+        <div class="page-head">
+          <span class="hud-badge">LIVE CONCORD FEED // TRADE TERMINAL</span>
+          <h2>Trade Terminal &amp; Currency Converter</h2>
+          <p>Compare regional commodity spreads across 5 major hubs, inspect 7-cycle trend sparklines, and convert between AC, gold, and local currencies.</p>
+        </div>
+
+        <div class="panel-box">
+          <h3 class="sub-title">Currency Converter (AC ↔ Gold ↔ Local)</h3>
+          <div class="fx-grid">
+            <input type="number" id="fx-amount" class="hud-input" value="1000" min="0" step="any" aria-label="Amount to convert" />
+            <select id="fx-from" class="hud-select" aria-label="From currency"></select>
+            <select id="fx-to" class="hud-select" aria-label="To currency"></select>
+          </div>
+          <div id="fx-result" class="fx-result"></div>
+        </div>
+
+        <div class="panel-box">
+          <div class="row-between">
+            <h3 class="sub-title" style="margin-bottom:6px">Commodity Price Board</h3>
+            <select id="market-hub" class="hud-select" style="width:auto;min-width:170px;margin-bottom:8px" aria-label="Select trade hub"></select>
+          </div>
+          <p id="market-hub-note" class="muted-note"></p>
+          <div id="market-board" class="market-board"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CUSTOMS & COMMON SENSE -->
+    <section class="view" data-view="customs" id="view-customs">
+      <div class="container page-pad">
+        <div class="page-head">
+          <span class="hud-badge">CULTURAL BRIEF // DAILY LIFE &amp; ETIQUETTE</span>
+          <h2>Customs, Common Sense &amp; Daily Life</h2>
+          <p>What every traveler in Vastralis knows, what counts as rude, and the greetings, taboos, and holidays of all ten Great Powers.</p>
+        </div>
+        <div id="customs-root"></div>
+      </div>
+    </section>
+
     <!-- ARCHIVE: GLOSSARY, ERAS, CANON LOG -->
     <section class="view" data-view="archive" id="view-archive">
       <div class="container page-pad">
@@ -332,6 +434,11 @@
       <a href="#/ships">Ship Classes</a>
       <a href="#/guilds">Guilds &amp; Crime</a>
       <a href="#/figures">24 Figures</a>
+      <a href="#/nobility">Nobility</a>
+      <a href="#/resources">Resources</a>
+      <a href="#/economy">Economy &amp; Prices</a>
+      <a href="#/market">Trade Terminal</a>
+      <a href="#/customs">Customs &amp; Life</a>
       <a href="#/archive">Glossary &amp; Canon</a>
     </div>
   </aside>

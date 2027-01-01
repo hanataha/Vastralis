@@ -39,7 +39,7 @@
   requestAnimationFrame(tickBg);
 
   // 2. Hash Router
-  const validViews = ["home", "starmap", "powers", "families", "races", "bestiary", "ranks", "ships", "guilds", "figures", "archive"];
+  const validViews = ["home", "starmap", "powers", "families", "races", "bestiary", "ranks", "ships", "guilds", "figures", "nobility", "resources", "economy", "market", "customs", "archive"];
   const views = document.querySelectorAll(".view");
   const navLinks = document.querySelectorAll(".nav-links a");
   const tabLinks = document.querySelectorAll(".mobile-tabbar a, .mobile-tabbar button");
@@ -432,6 +432,13 @@
       <p><strong>Doctrine:</strong> ${p.doctrine}</p>
       <p><strong>Signature Ships:</strong> ${p.ships}</p>
       <p>${p.culture}</p>
+      <div class="deep-details">
+        <p><strong>Expansion:</strong> ${p.expansion || ""}</p>
+        <p><strong>Military &amp; Fleets:</strong> ${p.militaryDetail || ""}</p>
+        <p><strong>Major Cities:</strong> ${p.majorCities || ""}</p>
+        <p><strong>Internal Factions:</strong> ${p.internalFactions || ""}</p>
+        <p><strong>Current Conflicts:</strong> ${p.conflicts || ""}</p>
+      </div>
     </article>
   `).join("");
 
@@ -549,21 +556,23 @@
     </article>
   `).join("");
 
-  // 8. Bestiary with Threat Filters
+  // 8. Bestiary with Full Rank Filters & Search (42 Monsters)
   const bFilters = document.getElementById("bestiary-filters");
   const bList = document.getElementById("bestiary-list");
-  const filterGroups = ["All", "F–A", "Unit", "Sector", "Planet", "System", "Region", "Galaxy"];
+  const bSearch = document.getElementById("bestiary-search");
+  const filterGroups = ["All", "F", "E", "D", "C", "B", "A", "Unit", "Sector", "Planet", "System", "Region", "Galaxy"];
   let activeThreat = "All";
   function renderBestiary() {
+    const q = (bSearch?.value || "").trim().toLowerCase();
     bFilters.innerHTML = filterGroups.map(g => `<button type="button" class="pill ${g === activeThreat ? 'active' : ''}" data-g="${g}">${g}</button>`).join("");
     bFilters.querySelectorAll(".pill").forEach(btn => btn.addEventListener("click", () => {
       activeThreat = btn.dataset.g;
       renderBestiary();
     }));
     const list = D.monsters.filter(m => {
-      if (activeThreat === "All") return true;
-      if (activeThreat === "F–A") return ["F", "E", "D", "C", "B", "A"].includes(m.rank);
-      return m.rank === activeThreat;
+      const okRank = activeThreat === "All" || m.rank === activeThreat;
+      const okQ = !q || (m.name + m.habitat + m.desc + (m.drops || "") + (m.behavior || "")).toLowerCase().includes(q);
+      return okRank && okQ;
     });
     bList.innerHTML = list.map(m => `
       <article class="card">
@@ -571,11 +580,17 @@
           <h3>${m.name}</h3>
           <span class="tag tag-mag">Rank: ${m.rank}</span>
         </div>
-        <div class="card-meta"><span><strong>Habitat:</strong> ${m.habitat}</span><span><strong>Size:</strong> ${m.size}</span></div>
+        <div class="card-meta">
+          <span><strong>Habitat:</strong> ${m.habitat}</span>
+          <span><strong>Size:</strong> ${m.size}</span>
+          ${m.value ? `<span style="color:var(--amber)"><strong>Value:</strong> ${m.value}</span>` : ""}
+        </div>
         <p>${m.desc}</p>
+        ${m.drops ? `<p class="muted-note" style="margin:4px 0 0"><strong>Behavior:</strong> ${m.behavior} · <strong>Drops:</strong> ${m.drops} · <strong>Threat:</strong> ${m.threat}</p>` : ""}
       </article>
     `).join("");
   }
+  if (bSearch) bSearch.addEventListener("input", renderBestiary);
   renderBestiary();
 
   // 9. Universal Rank Scale, Power Paths & Tech Grades
@@ -726,6 +741,202 @@
       <p style="margin:5px 0 0;font-size:13.5px">${c.entry}</p>
     </div>
   `).join("");
+
+
+  // 14. Star-Map Quick-Jump to Capitals, Noble Seats, Guild HQs & Criminal Hubs
+  const seatJump = document.getElementById("map-seat-jump");
+  if (seatJump && D.seats) {
+    D.seats.forEach((s, idx) => {
+      seatJump.add(new Option(`[${s.kind}] ${s.name}`, String(idx)));
+    });
+    seatJump.addEventListener("change", () => {
+      if (seatJump.value === "") return;
+      const seat = D.seats[Number(seatJump.value)];
+      if (!seat) return;
+      const g = D.galaxies.find(x => x.id === seat.path[0]);
+      const rg = g?.regions.find(x => x.id === seat.path[1]);
+      const sy = rg?.systems.find(x => x.id === seat.path[2]);
+      const pl = sy?.planets.find(x => x.id === seat.path[3]);
+      mapState.galaxy = g || null;
+      mapState.region = rg || null;
+      mapState.system = sy || null;
+      mapState.planet = pl || null;
+      resetView();
+      if (pl && pl.sectors && pl.sectors[0]) {
+        const nodes = buildNodes();
+        mapState.nodes = nodes;
+        if (nodes[0]) openNodeHud(nodes[0]);
+      }
+      seatJump.value = "";
+    });
+  }
+
+  // 15. Nobility & Royalty Page
+  const nobRoot = document.getElementById("nobility-root");
+  if (nobRoot && D.nobility) {
+    const N = D.nobility;
+    nobRoot.innerHTML = `
+      <div class="panel-box">
+        <h3 class="sub-title">Imperial Succession &amp; Royal Family</h3>
+        <p>${N.succession}</p>
+        <div class="card-grid mt-md">${N.royalFamily.map(r => `<article class="card"><h4>${r.role}</h4><p>${r.note}</p></article>`).join("")}</div>
+      </div>
+      <h3 class="sub-title mt-lg">Full Imperial Noble Title Ladder</h3>
+      <div class="card-grid">${N.ladder.map(l => `
+        <article class="card">
+          <div class="card-head"><h3>${l.title}</h3><span class="tag tag-amber">Rank: ${l.rank}</span></div>
+          <div class="card-meta"><span><strong>Domain:</strong> ${l.domain}</span> · <span><strong>Style:</strong> <em>${l.style}</em></span></div>
+          <p>${l.privilege}</p>
+        </article>
+      `).join("")}</div>
+      <h3 class="sub-title mt-lg">Granting, Heraldry, Academies &amp; Power Rank</h3>
+      <div class="card-grid">${N.rules.map(r => `<article class="card"><h4>${r.head}</h4><p>${r.text}</p></article>`).join("")}</div>
+      <h3 class="sub-title mt-lg">Equivalent Hierarchies of the Other 9 Great Powers</h3>
+      <div class="card-grid">${N.equivalents.map(e => `<article class="card"><h4>${e.power}</h4><p style="font-family:var(--font-mono);font-size:12px;color:var(--cyan)">${e.chain}</p></article>`).join("")}</div>
+    `;
+  }
+
+  // 16. Resources Page
+  const resList = document.getElementById("resources-list");
+  const resSearch = document.getElementById("res-search");
+  const resRarity = document.getElementById("res-rarity");
+  function renderResources() {
+    if (!resList || !D.resources) return;
+    const q = (resSearch?.value || "").trim().toLowerCase();
+    const rr = resRarity?.value || "all";
+    const list = D.resources.filter(r => (rr === "all" || r.rarity === rr) && (!q || (r.name + r.cat + r.source + r.uses).toLowerCase().includes(q)));
+    resList.innerHTML = list.map(r => `
+      <article class="card">
+        <div class="card-head">
+          <h3>${r.name}</h3>
+          <span class="tag ${r.rarity === 'Mythic' || r.rarity === 'Very Rare' ? 'tag-mag' : r.rarity === 'Rare' ? 'tag-amber' : ''}">${r.rarity}</span>
+        </div>
+        <div class="card-meta"><span>${r.cat}</span> · <span style="color:var(--green)">${r.price}</span></div>
+        <p><strong>Main Sources:</strong> ${r.source}</p>
+        <p><strong>Uses:</strong> ${r.uses}</p>
+      </article>
+    `).join("");
+  }
+  if (resSearch) resSearch.addEventListener("input", renderResources);
+  if (resRarity) resRarity.addEventListener("change", renderResources);
+  renderResources();
+
+  // 17. Economy & Price Guide Page
+  const ecoRoot = document.getElementById("economy-root");
+  if (ecoRoot && D.economy) {
+    const E = D.economy;
+    ecoRoot.innerHTML = `
+      <div class="panel-box">
+        <h3 class="sub-title">Universal Peg &amp; Local Currencies</h3>
+        <p><strong>Fixed Gold Reference:</strong> 1 gram of refined standard gold = <span style="color:var(--amber);font-family:var(--font-mono)">100 AC</span> (1 Troy oz ≈ 3,110 AC · 1 kg bar = 100,000 AC).</p>
+        <div class="card-grid mt-md">${E.currencies.map(c => `
+          <article class="card">
+            <div class="card-head"><h4>${c.name} (${c.code})</h4><span class="tag tag-amber">1 = ${c.rateToAc} AC</span></div>
+            <p class="muted-note">Issuer: ${c.issuer}</p>
+            <p>${c.note}</p>
+          </article>
+        `).join("")}</div>
+      </div>
+      <h3 class="sub-title mt-lg">Common-Sense Price Guide</h3>
+      <div class="card-grid">${E.priceGuide.map(g => `
+        <article class="card">
+          <h3>${g.cat}</h3>
+          <ul class="price-list">${g.items.map(it => `<li><span>${it.item}</span><strong>${it.price}</strong></li>`).join("")}</ul>
+        </article>
+      `).join("")}</div>
+      <h3 class="sub-title mt-lg">Wages by Job &amp; Rank · Taxes</h3>
+      <div class="card-grid">
+        <article class="card">
+          <h3>Monthly Wages</h3>
+          <ul class="price-list">${E.wages.map(w => `<li><span>${w.job}</span><strong>${w.pay}</strong></li>`).join("")}</ul>
+        </article>
+        <article class="card">
+          <h3>Major Tax Regimes</h3>
+          <ul class="price-list">${E.taxes.map(t => `<li><span>${t.power}</span><strong style="white-space:normal;max-width:58%">${t.rate}</strong></li>`).join("")}</ul>
+        </article>
+      </div>
+    `;
+  }
+
+  // 18. Interactive Trade Terminal & Currency Converter
+  const fxAmt = document.getElementById("fx-amount");
+  const fxFrom = document.getElementById("fx-from");
+  const fxTo = document.getElementById("fx-to");
+  const fxRes = document.getElementById("fx-result");
+  if (fxFrom && fxTo && D.economy) {
+    D.economy.currencies.forEach((c, idx) => {
+      fxFrom.add(new Option(`${c.code} — ${c.name}`, c.code, idx === 0, idx === 0));
+      fxTo.add(new Option(`${c.code} — ${c.name}`, c.code, idx === 1, idx === 1));
+    });
+    function calcFx() {
+      const amt = parseFloat(fxAmt.value) || 0;
+      const c1 = D.economy.currencies.find(c => c.code === fxFrom.value);
+      const c2 = D.economy.currencies.find(c => c.code === fxTo.value);
+      const inAc = amt * c1.rateToAc;
+      const out = inAc / c2.rateToAc;
+      const goldG = inAc / D.economy.goldPegAcPerGram;
+      fxRes.innerHTML = `${amt.toLocaleString()} ${c1.code} = <span style="color:var(--cyan)">${out.toLocaleString(undefined, { maximumFractionDigits: 4 })} ${c2.code}</span> <small style="display:block;color:var(--muted);margin-top:4px">(= ${inAc.toLocaleString(undefined, { maximumFractionDigits: 2 })} AC · ${goldG.toLocaleString(undefined, { maximumFractionDigits: 3 })} g Gold)</small>`;
+    }
+    fxAmt.addEventListener("input", calcFx);
+    fxFrom.addEventListener("change", calcFx);
+    fxTo.addEventListener("change", calcFx);
+    calcFx();
+  }
+
+  const hubSel = document.getElementById("market-hub");
+  const hubNote = document.getElementById("market-hub-note");
+  const mBoard = document.getElementById("market-board");
+  function sparklineSvg(arr) {
+    const min = Math.min(...arr), max = Math.max(...arr), span = max - min || 1;
+    const pts = arr.map((v, i) => `${(i / (arr.length - 1)) * 76 + 2},${24 - ((v - min) / span) * 20}`).join(" ");
+    const up = arr[arr.length - 1] >= arr[0];
+    return `<svg width="80" height="28" viewBox="0 0 80 28" aria-hidden="true"><polyline fill="none" stroke="${up ? '#38f59f' : '#ff2a9d'}" stroke-width="2" points="${pts}" /></svg>`;
+  }
+  if (hubSel && D.market) {
+    D.market.hubs.forEach(h => hubSel.add(new Option(h.name, h.id)));
+    function renderMarket() {
+      const hub = D.market.hubs.find(h => h.id === hubSel.value) || D.market.hubs[0];
+      hubNote.textContent = `${hub.name}: ${hub.note} (Regional Index: ${Math.round(hub.mult * 100)}%)`;
+      mBoard.innerHTML = D.market.commodities.map(c => {
+        const m = (c.hubBias && c.hubBias[hub.id]) ? c.hubBias[hub.id] : hub.mult;
+        const buy = Math.round(c.baseBuy * m);
+        const sell = Math.round(c.baseSell * m);
+        const delta = Math.round((m - 1) * 100);
+        return `<div class="market-row">
+          <div>
+            <span class="market-sym">${c.sym}</span> <strong>${c.name}</strong>
+            <div class="market-prices">
+              <span class="price-buy">Buy: ${buy.toLocaleString()} AC</span>
+              <span class="price-sell">Sell: ${sell.toLocaleString()} AC</span>
+              <span class="mono-tag">${delta >= 0 ? '+' : ''}${delta}% vs Halcyon</span>
+            </div>
+          </div>
+          <div>${sparklineSvg(c.trend)}</div>
+        </div>`;
+      }).join("");
+    }
+    hubSel.addEventListener("change", renderMarket);
+    renderMarket();
+  }
+
+  // 19. Customs, Common Sense & Daily Life Page
+  const cusRoot = document.getElementById("customs-root");
+  if (cusRoot && D.customs) {
+    cusRoot.innerHTML = `
+      <h3 class="sub-title">General Vastralis Common Sense &amp; Daily Life</h3>
+      <div class="card-grid">${D.customs.general.map(g => `<article class="card"><h4>${g.title}</h4><p>${g.text}</p></article>`).join("")}</div>
+      <h3 class="sub-title mt-lg">Customs of the 10 Great Powers</h3>
+      <div class="card-grid">${D.customs.byPower.map(c => `
+        <article class="card">
+          <h3>${c.power}</h3>
+          <p><strong>Greeting:</strong> ${c.greeting}</p>
+          <p><strong>Taboo:</strong> ${c.taboo}</p>
+          <p><strong>Major Holiday:</strong> ${c.holiday}</p>
+          <p><strong>Daily Life &amp; Law:</strong> ${c.life}</p>
+        </article>
+      `).join("")}</div>
+    `;
+  }
 
   // Initial route
   route();

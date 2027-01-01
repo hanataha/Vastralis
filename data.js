@@ -828,3 +828,286 @@ window.VASTRALIS = {
     { date: "2027-01-01", tag: "Canon", entry: "Vastralis founded inside the Hyperabyss: spacepunk scale across countless galaxies, 5-tier address hierarchy, ships as common as cars." }
   ]
 };
+
+
+// === EXPANDED (Tsumugi, 2027-01-01, pass 2) ===
+(() => {
+  const V = window.VASTRALIS;
+  if (!V) return;
+
+  // 1. Enrich galaxies with Velvet Station & ensure every capital/seat has exact Sector
+  const umbral = V.galaxies.find(g => g.id === "umbral-veil");
+  if (umbral && !umbral.regions.find(r => r.id === "drift-shroud")) {
+    umbral.regions.push({
+      id: "drift-shroud", name: "Drift-Shroud", leader: "Neutral Syndicate Compact", color: "#a855f7", x: 0.56, y: 0.78,
+      systems: [{
+        id: "velvet-3", name: "Velvet-3", leader: "Station Board", x: 0.5, y: 0.5,
+        planets: [{
+          id: "velvet-station", name: "Velvet Station", type: "Black", R: 1, M: 3, grade: "V",
+          leader: "Syndicate Neutral Council",
+          desc: "Mobile casino-station and neutral meeting ground for Red Nebula Cartel and Whisper Exchange.",
+          sectors: [{ id: "neon-roulette", name: "Sector 1 · Neon Roulette Deck", leader: "House Croupier", desc: "High-stakes parlor where brokers trade Glow futures and fleet telemetry." }]
+        }]
+      }]
+    });
+  }
+
+  // Quick-jump directory of Capitals, Noble Seats, Guild HQs & Criminal Capitals
+  V.seats = [
+    { kind: "Capital", name: "Aurelian Sovereign Empire", address: "Solis-Aurelia › Solar Crown › Solis-Prime › Aurelion › Sector 1, Solar Throne Spire", path: ["solis-aurelia", "solar-crown", "solis-prime", "aurelion"] },
+    { kind: "Capital", name: "United Stellar Federation", address: "Concordia Major › Civic Core › Helios-Arc › Concordia › Sector 1, Grand Senate Ring", path: ["concordia-major", "civic-core", "helios-arc", "concordia"] },
+    { kind: "Capital", name: "Sylvaran Dominion", address: "Veridian Spire › Heartwood Arm › Elaria › Elarion Bloom › Sector 1, Starlight Canopy", path: ["veridian-spire", "heartwood-arm", "elaria-sys", "elarion-bloom"] },
+    { kind: "Capital", name: "Draconic Ascendancy of Vyrm", address: "Pyre-Vyrm › Cinder Core › Vyrm-Alpha › Vyrmspire › Sector 1, The Crucible", path: ["pyre-vyrm", "cinder-core", "vyrm-alpha", "vyrmspire"] },
+    { kind: "Capital", name: "Kessari Trade Republic", address: "Veridian Spire › Golden Rim › Kessara › Kessara Prime › Sector 1, Ledger Spire", path: ["veridian-spire", "golden-rim", "kessara-sys", "kessara-prime"] },
+    { kind: "Capital", name: "Holy Kingdom of Lumeris", address: "Pyre-Vyrm › Radiant Halo › Solenne › Solenne Basilica › Sector 1, Photonic Nave", path: ["pyre-vyrm", "radiant-halo", "solenne-sys", "solenne-basilica"] },
+    { kind: "Capital", name: "Iron Hegemony of Karn", address: "Concordia Major › Iron Anvil › Kharos › Kharos Forge › Sector 1, Anvil Orbital Yards", path: ["concordia-major", "iron-anvil", "kharos-sys", "kharos-forge"] },
+    { kind: "Capital", name: "Wildmane Confederacy", address: "Wildreach Expanse › Savanna Rim › Krag › Kraghold Drift › Sector 1, Great Moot", path: ["wildreach-expanse", "savanna-rim", "krag-sys", "kraghold-drift"] },
+    { kind: "Capital", name: "Noctis Umbral Kingdom", address: "Umbral Veil › Shadow Core › Vespera › Vespera Sanctum › Sector 1, Obsidian Screen", path: ["umbral-veil", "shadow-core", "vespera-sys", "vespera-sanctum"] },
+    { kind: "Capital", name: "Axiom Collective", address: "Null-Lattice Rim › Logic Array › Zero-Point › Zero-Point Array › Sector 0, Consensus Core", path: ["null-lattice-rim", "logic-array", "zero-point", "zero-point-array"] },
+    { kind: "House Seat", name: "House Valcrest (Andaris)", address: "Andaris › Valcrest Bastion › Valcrest-I › Valcrest Citadel › Sector 1, Orbital Bastion", path: ["andaris", "valcrest-bastion", "valcrest-i", "valcrest-citadel"] },
+    { kind: "House Seat", name: "House Seraphine Vaults", address: "Solis-Aurelia › Gilded Spiral › Seraph-Gate › Sunspire Vaults › Sector 1, Bullion Core", path: ["solis-aurelia", "gilded-spiral", "seraph-gate", "sunspire-vaults"] },
+    { kind: "Guild HQ", name: "Iron Contract Guild HQ", address: "Liberon Drift › Silver Frontier › Iron-Reach › Bastion-7 › Sector 1, Grand Board", path: ["liberon-drift", "silver-frontier", "iron-reach", "bastion-7"] },
+    { kind: "Guild HQ", name: "Lattice Wardens & Pathfinder HQ", address: "Veridian Spire › Toll-Gate Spine › Nexus › Nexus Prime › Sector 0, Ninefold Arch", path: ["veridian-spire", "toll-gate-spine", "nexus-sys", "nexus-prime"] },
+    { kind: "Guild HQ", name: "Scholarium of Flux HQ", address: "Concordia Major › Civic Core › Sophia › Scholarium Prime › Sector 1, Resonance Tower", path: ["concordia-major", "civic-core", "sophia-sys", "scholarium-prime"] },
+    { kind: "Guild HQ", name: "Marrow Consolidated HQ", address: "Liberon Drift › Shattered Belt › Salis-IV › Salt-Star Mines › Sector 9, Deep Crystal Shaft", path: ["liberon-drift", "shattered-belt", "salis-iv", "salt-star-mines"] },
+    { kind: "Criminal", name: "Rook Syndicate Capital", address: "Umbral Veil › Obsidian Rim › Nadir-0 › Port Nadir › Sector 4, Velvet Mile", path: ["umbral-veil", "obsidian-rim", "nadir-0", "port-nadir"] },
+    { kind: "Criminal", name: "Velvet Station (Red Nebula / Whisper)", address: "Umbral Veil › Drift-Shroud › Velvet-3 › Velvet Station › Sector 1, Neon Roulette Deck", path: ["umbral-veil", "drift-shroud", "velvet-3", "velvet-station"] },
+    { kind: "Criminal", name: "Ghost Fleet Anchorage", address: "Pyre-Vyrm › Ashen Rift › Twin-Flame Wreckage › Graveyard of Stars › Sector 7, Dreadnought Drift", path: ["pyre-vyrm", "ashen-rift", "twin-flame-wreckage", "graveyard-of-stars"] },
+    { kind: "Criminal", name: "Redline Smuggler Docks", address: "Andaris › Amber Drift › Redline › Redline Docks › Sector 3, Overclock Row", path: ["andaris", "amber-drift", "redline-sys", "redline-docks"] }
+  ];
+
+  // 2. Enrich Great Powers with Pass 2 deep dossiers
+  const powerDeep = {
+    aurelian: { expansion: "Expanded over 4,000 years via noble Reclamation Charters and post-Twin-Flame annexations into 4 galaxies, 18 Crown Duchies, and 40+ client kingdoms.", militaryDetail: "Imperial Armada (14 fleets, ~120,000 warships), Solar Guard Flux Knights, privateer auxiliaries.", majorCities: "Aurelion Spire-City, Valcrest Bastion, Seraph-Gate", internalFactions: "Crown Centralists vs. Valcrest Military Bloc vs. Seraphine Toll-Barons", conflicts: "Wildmane frontier skirmishes; Silent Gate race vs. Federation & Axiom." },
+    federation: { expansion: "Founded 2,800 years ago by 14 species for mutual defense; now 200+ races spanning 2 galaxies.", militaryDetail: "Federal Starfleet (8 modular fleets, ~85,000 ships), Federal Marshals, Civic Drone Corps.", majorCities: "Concordia Ring-Metropolis, Scholarium Prime, Liberon-IV", internalFactions: "Civic Idealists vs. Corporate Lobbyists vs. Frontier Autonomy Caucus", conflicts: "Cold rivalry with Aurelian Empire; Marrow Consolidated labor disputes." },
+    sylvaran: { expansion: "Oldest unbroken realm; grew slowly by seeding living World-Trees across Veridian Spire's Heartwood Arm.", militaryDetail: "Living Canopy Armada (~18,000 self-healing bio-ships) + Astral Rangers.", majorCities: "Elarion Bloom, Silverleaf Orbitals", internalFactions: "Isolationist Elders vs. Star-Wanderers studying the Silent Gate", conflicts: "Border friction against Marrow Consolidated strip-mining." },
+    vyrm: { expansion: "Forged in volcanic crucible wars; expanded aggressively until the Twin-Flame stalemate.", militaryDetail: "Cinder-Legions (~45,000 heavy assault ships) + Dragon-Guard boarding elites.", majorCities: "Vyrmspire, Magma-Ring IV", internalFactions: "Old-Blood Traditionalists vs. Draka's Reformist Duelists", conflicts: "Endless cold war and border clashes with Holy Kingdom of Lumeris." },
+    kessari: { expansion: "Expanded via sovereign debt buyouts, ring-leases, and trade charters across 6 galaxies.", militaryDetail: "Elite Escort Navy (~9,000 armed freighters/frigates) + Iron Contract retainers.", majorCities: "Kessara Prime, Halcyon Ring (co-administered)", internalFactions: "Conservative Ledger-Bankers vs. Frontier Speculators", conflicts: "Proxy tariff wars with House Seraphine; Gate Rat smuggling." },
+    lumeris: { expansion: "Spread through missionary crusades and photonic-healing aid during the Dark Drift.", militaryDetail: "Radiant Crusade Fleets (~38,000 shielded vessels) + Order of Halo-Knights.", majorCities: "Solenne Basilica, Dawn-Choir Orbital", internalFactions: "Merciful Hospitallers vs. Purist Anti-AI Zealots", conflicts: "Blood-feud with Vyrm; theological hostility toward Axiom Collective." },
+    karn: { expansion: "Claimed ore-rich belts and binary star forges across Concordia Major's Iron Anvil.", militaryDetail: "Ironclad Siege Fleets (~28,000 star-steel ships) + Runeforge Titans.", majorCities: "Kharos Forge, Deep-Anvil Ring", internalFactions: "Federation-aligned Guildsmen vs. Neutral Profit-First Foundries", conflicts: "Suppressing Crimson Tide pirate raids on metal convoys." },
+    wildmane: { expansion: "Migratory beastkin packs settled Wildreach Expanse's untamed frontier.", militaryDetail: "~35,000 decentralized fast raiders & hunter-corvettes uniting under Warchief.", majorCities: "Kraghold Drift, Fang-Port", internalFactions: "Bloodfang Unity Clans vs. Independent Frontier Reavers", conflicts: "Maw-Broodmother spillover; skirmishes with Aurelian Margraves." },
+    noctis: { expansion: "Quietly annexed dark-nebula systems impassable to standard sensors.", militaryDetail: "~22,000 cloaked sensor-ghost warships + Shadow-Step Intelligence Corps.", majorCities: "Vespera Sanctum, Dusk-Gate", internalFactions: "Isolationist Shadow Peers vs. Nyxara's Void-Leviathan Watchers", conflicts: "Shadow espionage war against Nullmark and Hollow Court." },
+    axiom: { expansion: "Evolved from Precursor caretaker arrays; expands by building Dyson compute-nodes around dead stars.", militaryDetail: "~40,000 geometric predictive warships + trillions of micro-drones.", majorCities: "Zero-Point Array, Node-Delta", internalFactions: "Pure Observers vs. Interventionist Precursor-Guardians", conflicts: "Urgent Silent Gate containment vs. rushing organic fleets." }
+  };
+  V.powers.forEach(p => Object.assign(p, powerDeep[p.id] || {}));
+
+  // 3. Nobility, Royalty & Equivalent Hierarchies
+  V.nobility = {
+    succession: "Solar Primogeniture with Mandate Resonance: the eldest legitimate child is named Crown Heir, but must pass the Resonance Trial in the Solar Throne Spire (proving Unit-class+ stability and royal bloodline key-sync) before coronation.",
+    royalFamily: [
+      { role: "Emperor / Empress-Regnant", note: "Sovereign head of state, commander of the Solar Guard, holds the Imperial Key." },
+      { role: "Empress-Consort / Prince-Consort", note: "Heads the Imperial Court and charitable foundations; no automatic succession." },
+      { role: "Crown Heir (Grand Prince/Princess of Solis)", note: "Heir apparent; must complete military or administrative service and pass Resonance Trial." },
+      { role: "Imperial Princes & Princesses", note: "Direct royal siblings/children; assigned Crown Duchies or diplomatic fleets." },
+      { role: "Grand Dukes of the Blood", note: "Collateral royal cadet branches commanding reserve imperial fleets." }
+    ],
+    ladder: [
+      { title: "Emperor / Empress", domain: "Multi-Galaxy Empire", rank: "System – Region", style: "Your Solar Radiance", privilege: "Sovereign law, creates Archdukes, Imperial Key authority." },
+      { title: "Archduke / Archduchess", domain: "1 Galaxy", rank: "Planet – System", style: "Your Imperial Grace", privilege: "Commands galaxy fleets, collects galactic tithe." },
+      { title: "Duke / Duchess", domain: "1 Galactic Region", rank: "Sector – Planet", style: "Your Grace", privilege: "Regional cruiser navy, High Peerage seat." },
+      { title: "Marquis / Margrave", domain: "1 Star System", rank: "Unit – Sector", style: "My Lord/Lady Marquis", privilege: "System jump-beacons & customs; Margraves hold frontier war-powers." },
+      { title: "Count / Countess", domain: "1 Planet / Artificial World", rank: "A – Unit", style: "My Lord/Lady Count", privilege: "Planetary governorship, local courts & orbital defense." },
+      { title: "Baron / Baroness", domain: "1 Planetary Sector / Station", rank: "C – A", style: "Lord/Lady Baron", privilege: "Sector policing, dock licensing, tax farming." },
+      { title: "Baronet", domain: "Estate / Orbital Platform", rank: "D – B", style: "Sir / Dame", privilege: "Hereditary tax exemption; no Peerage vote." },
+      { title: "Flux-Knight", domain: "Landed Estate or Retainer", rank: "C – A", style: "Sir / Dame", privilege: "Legal right to carry military Flux arms in Core space." },
+      { title: "Landless Noble / Courtier", domain: "None (Cadet Blood)", rank: "F – B", style: "Honorable", privilege: "Academy access & prestige; must earn land or marry." }
+    ],
+    rules: [
+      { head: "Granting & Loss", text: "Granted via Crown Patent for war heroism, colonizing new systems, or purchasing lower Reclamation Charters. Lost via Attainder (treason), Celestial Exchange foreclosure, or losing a frontier Margraviate." },
+      { head: "Heraldry & Holo-Crests", text: "Every house registers an encrypted Holo-Crest projected on warships, skiff plates, and lapels—doubling as a biometric access key to noble sky-lanes and lounges." },
+      { head: "Noble Academies", text: "Aurelion Crown Academy (diplomacy & Flux), Valcrest War College (fleet command), and Seraphine Ledger Institute (finance). A-rank+ commoners may attend on Crown scholarships." },
+      { head: "Title vs. Universal Power Rank", text: "Power rank does not automatically confer nobility, and a sharp B-rank Count can govern a trade world with Unit-class retainers—yet higher domains almost always demand high-rank bloodlines or loyal high-rank blades to deter coups." }
+    ],
+    equivalents: [
+      { power: "United Stellar Federation", chain: "Elected Chancellor › Grand Senators › Regional Governors › System Prefects › Planetary Mayors" },
+      { power: "Sylvaran Dominion", chain: "Eternal Queen › Canopy Sages › Heartwood Wardens › Seed-Lords › Bloom-Keepers" },
+      { power: "Draconic Ascendancy of Vyrm", chain: "High Overlord › Pyre-Lords › Crucible Champions › Claw-Barons (all challengeable by duel)" },
+      { power: "Kessari Trade Republic", chain: "First Factor › Council of Twelve Ledgers › Senior Factors › Charter-Brokers" },
+      { power: "Holy Kingdom of Lumeris", chain: "Arch-Seraphina › High Cardinals › Solar Prelates › Cathedral Abbots › Halo-Knights" },
+      { power: "Iron Hegemony of Karn", chain: "High Forge-Marshal › Seven Foundry Lords › Master Shipwrights › Anvil-Thanes" },
+      { power: "Wildmane Confederacy", chain: "Warchief-Speaker › Alpha-Chieftains › Blood-Captains › Fang-Hunters" },
+      { power: "Noctis Umbral Kingdom", chain: "Veiled Sovereign › Shadow Peers (masked) › Obsidian Envoys › Veil-Wardens" },
+      { power: "Axiom Collective", chain: "Prime Lattice Mind › Avatar-Nodes › Logic-Clusters › Caretaker Sub-Minds" }
+    ]
+  };
+
+  // 4. Resources (18 Entries)
+  V.resources = [
+    { name: "Standard Refined Gold", cat: "Precious Metal", rarity: "Common", source: "Core & Resource Worlds", uses: "Universal AC monetary peg, micro-electronics, luxury craft", price: "100 AC / gram (Fixed)" },
+    { name: "Raw Flux Crystal", cat: "Energy Crystal", rarity: "Common", source: "Salt-Star Mines, Asteroid Belts", uses: "Reactor fuel, Flux-Chips, skiff power cells", price: "150 – 400 AC / kg" },
+    { name: "Void-Grade Flux Prism", cat: "Energy Crystal", rarity: "Rare", source: "Deep Rift Belts, The Maw Edge", uses: "Dreadnought cores, Sector+ Flux foci", price: "85,000 – 250,000 AC / kg" },
+    { name: "Karn Star-Steel", cat: "Alloy", rarity: "Uncommon", source: "Kharos Forge", uses: "Warship hulls, siege titans, heavy exo-armor", price: "1,200 – 2,800 AC / ton" },
+    { name: "Aurelian Sol-Gold", cat: "Exotic Metal", rarity: "Rare", source: "Solis-Prime Crown Vaults", uses: "Photonic shields, royal Holo-Crest circuitry", price: "4,500 AC / gram" },
+    { name: "Precursor Aetherium", cat: "Exotic Alloy", rarity: "Mythic", source: "Nexus Prime, Silent Gate Ruins", uses: "Grade VII Lattice repair, spacetime anchors", price: "2,500,000+ AC / kg" },
+    { name: "Dark-Matter Obsidian", cat: "Mineral", rarity: "Very Rare", source: "Vespera Sanctum, Umbral Veil", uses: "Sensor-ghost stealth hull plating", price: "420,000 AC / kg" },
+    { name: "Star-Lotus Nectar", cat: "Organic", rarity: "Rare", source: "Elarion Bloom", uses: "Flux Core repair, longevity elixirs", price: "18,000 AC / vial" },
+    { name: "Living Heartwood", cat: "Organic", rarity: "Rare", source: "Elarion Bloom", uses: "Self-healing bio-ship hulls, astral foci", price: "35,000 AC / ton" },
+    { name: "Abyssal Titanium", cat: "Metal", rarity: "Uncommon", source: "Pelagios-IX Trenches", uses: "High-pressure hulls, cybernetic skeletons", price: "950 AC / ton" },
+    { name: "Dragonfire Ore (Pyrite-V)", cat: "Mineral", rarity: "Rare", source: "Vyrmspire Volcanic Mantles", uses: "Thermal lances, plasma conduits", price: "6,800 AC / kg" },
+    { name: "Nebula Helium-3", cat: "Gas", rarity: "Common", source: "Gas Giants, Amber Drift", uses: "Fusion drives, orbital station power", price: "45 AC / canister" },
+    { name: "Fold-Deuterium Slurry", cat: "Exotic Gas", rarity: "Uncommon", source: "Known Reach Refineries", uses: "Fold-drive interstellar jump fuel", price: "4,500 AC / jump-cell" },
+    { name: "Monster Core (C–A Rank)", cat: "Bio-Core", rarity: "Uncommon", source: "Wildreach, Graveyard of Stars", uses: "Hunter weapons, cyber-cores, absorption", price: "8,000 – 180,000 AC / core" },
+    { name: "Monster Core (Unit–Planet)", cat: "Bio-Core", rarity: "Very Rare", source: "The Maw", uses: "Capital ship shields, elite core-grafting", price: "1.5M – 80M AC / core" },
+    { name: "Chronite Shards", cat: "Exotic Crystal", rarity: "Mythic", source: "Chrono-Hydra Wakes, Dead Gates", uses: "Restricted time-dilation sensors", price: "5,000,000+ AC / gram" },
+    { name: "Quantum-Silica", cat: "Mineral", rarity: "Uncommon", source: "Prism-Belt, Zero-Point", uses: "Holonet relays, AI compute-wafers", price: "3,200 AC / kg" },
+    { name: "Bio-Silk Polymer", cat: "Organic", rarity: "Common", source: "Dusk-Canopy, Concordia Farms", uses: "Vac-suits, neon spacepunk jackets", price: "120 AC / roll" }
+  ];
+
+  // 5. Economy, Currencies, Price Guide, Wages & Taxes
+  V.economy = {
+    goldPegAcPerGram: 100,
+    currencies: [
+      { code: "AC", name: "Astral Credit", issuer: "Celestial Exchange", rateToAc: 1, note: "Universal quantum-backed interstellar standard" },
+      { code: "GOLD_G", name: "Refined Gold (1 gram)", issuer: "Physical Standard", rateToAc: 100, note: "Fixed reference peg: 1 g = 100 AC (1 kg = 100,000 AC)" },
+      { code: "ASC", name: "Aurelian Solar Crown", issuer: "Aurelian Empire", rateToAc: 12, note: "Gold-plated imperial sovereign note" },
+      { code: "FCD", name: "Federation Civic Dollar", issuer: "Stellar Federation", rateToAc: 2.5, note: "Digital parliamentary tender across 200+ races" },
+      { code: "SDN", name: "Sylvaran Dew-Note", issuer: "Sylvaran Dominion", rateToAc: 40, note: "Living bio-crystal promissory leaf" },
+      { code: "VCM", name: "Vyrm Crucible Mark", issuer: "Draconic Ascendancy", rateToAc: 8, note: "Stamped volcanic-alloy ingot" },
+      { code: "KLC", name: "Kessari Ledger-Coin", issuer: "Kessari Republic", rateToAc: 1, note: "Pegged 1:1 to AC; trade ring favorite" },
+      { code: "LHS", name: "Lumerian Halo-Sovereign", issuer: "Holy Kingdom of Lumeris", rateToAc: 15, note: "Photonic-minted cathedral coin" },
+      { code: "KFB", name: "Karn Forge-Bar", issuer: "Iron Hegemony of Karn", rateToAc: 50, note: "Standardized star-steel industrial chit" },
+      { code: "FFC", name: "Frontier Flux-Chip", issuer: "Wildreach / Black Worlds", rateToAc: 10, note: "Off-grid energy wafer (floats ±15%)" }
+    ],
+    priceGuide: [
+      { cat: "Food & Living", items: [
+        { item: "Street meal (Halcyon Sector 9 noodles)", price: "12 – 25 AC" },
+        { item: "Mid-tier restaurant dinner", price: "65 – 140 AC" },
+        { item: "Core-world fine dining (Aurelion)", price: "250 – 800 AC" },
+        { item: "Monthly groceries (1 person)", price: "350 – 600 AC" }
+      ]},
+      { cat: "Rent & Real Estate", items: [
+        { item: "Undercity micro-pod rent", price: "450 AC / month" },
+        { item: "Mid-tier Concordia / Halcyon flat", price: "2,200 AC / month" },
+        { item: "Core noble sky-penthouse rent", price: "45,000+ AC / month" },
+        { item: "Backwater homestead (Oakhaven-12)", price: "35,000 AC" },
+        { item: "Frontier colony house", price: "120,000 AC" },
+        { item: "Core-world villa (Aurelion / Concordia)", price: "3.5M – 25M+ AC" }
+      ]},
+      { cat: "Skiffs & Starships", items: [
+        { item: "Used beater personal skiff", price: "18,000 – 45,000 AC" },
+        { item: "New mid-range personal skiff", price: "95,000 – 220,000 AC" },
+        { item: "Luxury noble skiff", price: "1,500,000+ AC" },
+        { item: "Starfighter / Interceptor", price: "650,000 AC" },
+        { item: "Mercenary Gunship (Fold-drive)", price: "2,800,000 AC" },
+        { item: "Corvette / Frigate / Destroyer", price: "18M / 95M / 420M AC" },
+        { item: "Super-Freighter / Cruiser", price: "1.6B / 2.4B AC" },
+        { item: "Battleship / Dreadnought / Titan", price: "18B / 120B / 1.5T+ AC" }
+      ]},
+      { cat: "Gear & Cybernetics", items: [
+        { item: "Street plasma sidearm", price: "800 AC" },
+        { item: "C-rank Flux-blade / Unit runeforged weapon", price: "15,000 / 850,000 AC" },
+        { item: "Basic vac-suit / A-rank Exo-armor", price: "2,500 / 140,000 AC" },
+        { item: "Mk.I street optic / Mk.III mil-spec limb", price: "6,500 / 48,000 AC" },
+        { item: "Mk.V Valkyrie full cyber-frame", price: "1,200,000 AC" }
+      ]},
+      { cat: "Licenses, Meds, Travel & Contracts", items: [
+        { item: "Scholarium rank test (F–D / C–A / Unit+)", price: "200 / 2,500 / 25,000 AC" },
+        { item: "Regen-patch / Limb regrow / Core Burnout care", price: "150 / 18,000 / 250,000 AC" },
+        { item: "Civic school / Noble Academy tuition", price: "Free–1,500 / 120,000 AC/yr" },
+        { item: "Skiff power cell / Fold-drive jump fuel", price: "80 AC / 4,500 AC per jump" },
+        { item: "Lattice gate toll (Skiff / Freighter / Warship)", price: "120 / 18,000 / 250,000+ AC" },
+        { item: "Mercenary contract pay (F / C / A / Unit)", price: "300–1k / 15k–60k / 250k–1.5M / 2M–20M AC" },
+        { item: "Legal wartime penal-labor charter (fixed term)", price: "15,000 – 60,000 AC (court-audited)" }
+      ]}
+    ],
+    wages: [
+      { job: "Dockhand / Factory Worker (Unawakened–F)", pay: "1,800 – 3,000 AC / mo" },
+      { job: "Skilled Skiff Mechanic / Pilot (E–D)", pay: "4,500 – 7,500 AC / mo" },
+      { job: "Licensed C-Rank Bodyguard / Merc", pay: "12,000 – 22,000 AC / mo" },
+      { job: "A-Rank Corporate Specialist / Knight", pay: "60,000 – 150,000 AC / mo" },
+      { job: "Unit-Class Retainer / Fleet Captain", pay: "500,000+ AC / mo + bonuses" }
+    ],
+    taxes: [
+      { power: "Aurelian Empire", rate: "18% Imperial Tithe (commoners), 8% landed nobles + gate tolls" },
+      { power: "Stellar Federation", rate: "12–35% progressive civic income tax + 5% transit VAT" },
+      { power: "Kessari Republic", rate: "Flat 3% trade tariff; 0% personal income tax" },
+      { power: "Black Worlds (Port Nadir)", rate: "10% 'Dock Cut' on auctions & landings; zero imperial tax" }
+    ]
+  };
+
+  // 6. Trade Terminal Market Board (12 commodities across 5 hubs with 7-day trend)
+  V.market = {
+    hubs: [
+      { id: "halcyon", name: "Halcyon Ring", mult: 1.0, note: "Benchmark intergalactic trade hub" },
+      { id: "aurelion", name: "Aurelion", mult: 1.18, note: "High luxury & military demand" },
+      { id: "concordia", name: "Concordia", mult: 1.05, note: "Steady high-volume civic market" },
+      { id: "kharos", name: "Kharos Forge", mult: 0.86, note: "Cheap metals & hulls; high organic import prices" },
+      { id: "nadir", name: "Port Nadir (Black)", mult: 1.32, note: "High-risk premium on restricted & rare goods" }
+    ],
+    commodities: [
+      { sym: "FLX-R", name: "Raw Flux Crystal (kg)", baseBuy: 260, baseSell: 245, hubBias: { kharos: 0.95, nadir: 1.15 }, trend: [230, 242, 248, 240, 255, 258, 260] },
+      { sym: "FLX-V", name: "Void-Grade Flux Prism (kg)", baseBuy: 145000, baseSell: 138000, hubBias: { aurelion: 1.12, nadir: 1.28 }, trend: [128, 132, 130, 138, 141, 144, 145] },
+      { sym: "KRN-S", name: "Karn Star-Steel (ton)", baseBuy: 1950, baseSell: 1840, hubBias: { kharos: 0.72, aurelion: 1.22 }, trend: [1880, 1900, 1915, 1890, 1920, 1940, 1950] },
+      { sym: "AU-G", name: "Standard Gold (10 g)", baseBuy: 1000, baseSell: 995, hubBias: { halcyon: 1.0, aurelion: 1.0, concordia: 1.0, kharos: 1.0, nadir: 1.02 }, trend: [1000, 1000, 1000, 1000, 1000, 1000, 1000] },
+      { sym: "STL-N", name: "Star-Lotus Nectar (vial)", baseBuy: 18000, baseSell: 16900, hubBias: { aurelion: 1.25, kharos: 1.35 }, trend: [162, 165, 170, 168, 174, 177, 180] },
+      { sym: "DMO-B", name: "Dark-Matter Obsidian (kg)", baseBuy: 420000, baseSell: 395000, hubBias: { nadir: 0.88, aurelion: 1.3 }, trend: [390, 398, 405, 412, 408, 416, 420] },
+      { sym: "DRG-O", name: "Dragonfire Ore (kg)", baseBuy: 6800, baseSell: 6400, hubBias: { kharos: 1.15, aurelion: 1.1 }, trend: [640, 650, 645, 660, 672, 675, 680] },
+      { sym: "FLD-C", name: "Fold-Deuterium Cell", baseBuy: 4500, baseSell: 4250, hubBias: { halcyon: 0.96, nadir: 1.18 }, trend: [430, 435, 440, 438, 445, 448, 450] },
+      { sym: "HE3-G", name: "Nebula Helium-3 (can)", baseBuy: 45, baseSell: 41, hubBias: { kharos: 0.85, concordia: 1.04 }, trend: [43, 44, 42, 44, 45, 44, 45] },
+      { sym: "MCR-A", name: "Monster Core · A-Rank", baseBuy: 135000, baseSell: 126000, hubBias: { aurelion: 1.2, nadir: 1.12 }, trend: [120, 125, 128, 124, 130, 133, 135] },
+      { sym: "QSL-W", name: "Quantum-Silica (kg)", baseBuy: 3200, baseSell: 3020, hubBias: { concordia: 0.94, kharos: 1.12 }, trend: [305, 310, 308, 315, 318, 316, 320] },
+      { sym: "BSK-P", name: "Bio-Silk Polymer (roll)", baseBuy: 120, baseSell: 110, hubBias: { concordia: 0.9, kharos: 1.18 }, trend: [115, 116, 118, 117, 119, 120, 120] }
+    ]
+  };
+
+  // 7. Append 28 New F–A & Unit Space Monsters (42 Total)
+  const newMonsters = [
+    { name: "Vent-Leech", rank: "F", habitat: "Orbital Docks", size: "0.4 m", desc: "Latches onto skiff exhaust ports to siphon plasma heat.", behavior: "Cluster-feeding parasite", drops: "Heat-gland", value: "120 AC", threat: "Stalls skiff engines in swarms." },
+    { name: "Rust-Moth", rank: "F", habitat: "Scrapyards", size: "0.5 m", desc: "Metallic-winged vacuum insects that corrode iron plating.", behavior: "Nocturnal scrap grazer", drops: "Wing-dust", value: "180 AC", threat: "Expensive hull corrosion." },
+    { name: "Static-Flea", rank: "F", habitat: "Relay Buoys", size: "0.3 m", desc: "Hopping bio-capacitors that scramble short-range comms.", behavior: "Skittish jumper", drops: "Micro-capacitor", value: "220 AC", threat: "Blinds skiff navigation." },
+    { name: "Glow-Barnacle", rank: "E", habitat: "Asteroid Mines", size: "1.1 m", desc: "Bioluminescent rock-clingers spitting mild acid when scraped.", behavior: "Sessile colony", drops: "Lumina-shell", value: "450 AC", threat: "Hazard to rookie EVA miners." },
+    { name: "Wire-Viper", rank: "E", habitat: "Derelict Stations", size: "3 m", desc: "Metallic-scaled serpents nesting inside live power conduits.", behavior: "Ambush striker", drops: "Conductive fang", value: "700 AC", threat: "High-voltage bite." },
+    { name: "Dust-Skimmer", rank: "E", habitat: "Planetary Rings", size: "2.4 m", desc: "Flat ice-gliders that ram EVA drones in coordinated packs.", behavior: "Pack rammer", drops: "Cryo-fin", value: "900 AC", threat: "Shatters light visors." },
+    { name: "Cinder-Tick", rank: "D", habitat: "Pyre-Vyrm Rim", size: "1.5 m", desc: "Thermal arachnids that detonate when crushed.", behavior: "Kamikaze swarmer", drops: "Pyre-sac", value: "2,400 AC", threat: "Volatile thermal splash." },
+    { name: "Lumen-Wisp", rank: "D", habitat: "Nebulae", size: "5 m", desc: "Floating plasma orbs luring skiffs off beacon lanes.", behavior: "Sensor-mimic lure", drops: "Wisp-core", value: "3,200 AC", threat: "False distress traps." },
+    { name: "Cargo-Mimic", rank: "D", habitat: "Trade Hubs", size: "4 m", desc: "Chitinous ambushers disguised as standard 4 m shipping crates.", behavior: "Sit-and-wait ambusher", drops: "Chitin plate", value: "3,800 AC", threat: "Lethal inside cargo bays." },
+    { name: "Shard-Bat", rank: "C", habitat: "Crystal Belts", size: "8 m", desc: "Sonic-winged flyers firing razor quartz needles.", behavior: "Flock dive-strafer", drops: "Sonic membrane & quartz", value: "8,500 AC", threat: "Shreds unshielded skiffs." },
+    { name: "Void-Hound", rank: "C", habitat: "Wildreach Frontier", size: "12 m", desc: "Sleek vacuum-running pack hunters stalking lone gunships.", behavior: "Flanking pack hunter", drops: "Zero-G sinew", value: "11,000 AC", threat: "Overwhelms solo pilots." },
+    { name: "Slag-Crab", rank: "C", habitat: "Forge Belts", size: "9 m", desc: "Armored ore-eaters with hydraulic crusher claws.", behavior: "Territorial grazer", drops: "Star-iron carapace", value: "14,000 AC", threat: "Ignores light small arms." },
+    { name: "Pulse-Eel", rank: "B", habitat: "Gas-Giant Orbits", size: "50 m", desc: "Bio-electric serpents coiling around corvettes to drain power.", behavior: "Constrictor", drops: "High-volt organ", value: "32,000 AC", threat: "EMP-locks shields." },
+    { name: "Gloom-Mantis", rank: "B", habitat: "Umbral Veil Edge", size: "30 m", desc: "Sensor-invisible ambush blades lurking in dark dust.", behavior: "Stealth slasher", drops: "Stealth chitin", value: "48,000 AC", threat: "Bisects patrol craft." },
+    { name: "Pyre-Raptor", rank: "B", habitat: "Volcanic Moons", size: "24 m", desc: "Flaming avian packs diving from upper atmosphere.", behavior: "High-G dive pack", drops: "Thermal plume", value: "38,000 AC", threat: "Melts thruster bells." },
+    { name: "Star-Scorpion", rank: "B", habitat: "Shattered Belt", size: "65 m", desc: "Asteroid-dwellers firing rail-velocity venom stingers.", behavior: "Burrow sniper", drops: "Venom-flux stinger", value: "55,000 AC", threat: "Pierces frigate plating." },
+    { name: "Rift-Maw Shark", rank: "A", habitat: "Jump-Lane Edges", size: "110 m", desc: "Spatial predators that bite straight through fold-bubbles.", behavior: "Apex intercept hunter", drops: "Rift-tooth & A-Core", value: "120,000 AC", threat: "Drags ships out of jumps." },
+    { name: "Frost-Wraith", rank: "A", habitat: "Cometary Halos", size: "80 m", desc: "Cryo-gas entities that flash-freeze entire crew decks.", behavior: "Phase-drifter", drops: "Absolute-zero core", value: "145,000 AC", threat: "Ignores kinetic shells." },
+    { name: "Aegis-Beetle", rank: "A", habitat: "Frontier Ruins", size: "90 m", desc: "Living tank-bugs projecting natural Flux domes.", behavior: "Siege juggernaut", drops: "Shield-carapace", value: "165,000 AC", threat: "Needs focused Lance fire." },
+    { name: "Siren-Jelly", rank: "A", habitat: "Deep Trade Lanes", size: "180 m", desc: "Psionic medusae broadcasting hypnotic distress signals.", behavior: "Psionic trapper", drops: "Psionic bell", value: "190,000 AC", threat: "Induces crew mind-fog." },
+    { name: "Gravity-Manta", rank: "Unit", habitat: "Neutron-Star Rims", size: "900 m", desc: "Flat leviathans bending local gravity wells around cruisers.", behavior: "Gravity crusher", drops: "Grav-organ & Unit Core", value: "2,400,000 AC", threat: "Slams ships into moons." },
+    { name: "Solar-Hydra", rank: "Unit", habitat: "Inner Solar Coronas", size: "1.5 km", desc: "Five-necked plasma beasts regenerating heads in starlight.", behavior: "Apex territorial", drops: "Corona-scales & Core", value: "3,800,000 AC", threat: "Must destroy core simultaneously." },
+    { name: "Void-Gargoyle", rank: "Unit", habitat: "Graveyard of Stars", size: "600 m", desc: "Obsidian-winged ambushers perching on dead dreadnoughts.", behavior: "Wreck-ambusher", drops: "Void-stone heart", value: "2,900,000 AC", threat: "Tears apart salvage fleets." },
+    { name: "Chrono-Spider", rank: "Unit", habitat: "Precursor Ruins", size: "400 m", desc: "Arachnids weaving time-slowing stasis webs across corridors.", behavior: "Web-trapper", drops: "Stasis silk & Chronite", value: "5,200,000 AC", threat: "Freezes entire squadrons." },
+    { name: "Plasma-Leviathan Juvenile", rank: "Unit", habitat: "The Maw", size: "2 km", desc: "Immature star-whale predator hunting cruiser escorts.", behavior: "Aggressive hunter", drops: "Plasma-core", value: "4,100,000 AC", threat: "May summon Sector/Planet parent." },
+    { name: "Iron-Leech Matriarch", rank: "Unit", habitat: "Mining Systems", size: "1.1 km", desc: "Metallic hive-queen commanding thousands of Hull-Mites.", behavior: "Swarm commander", drops: "Queen-core", value: "2,100,000 AC", threat: "Consumes orbital stations." },
+    { name: "Umbral-Stalker Alpha", rank: "Unit", habitat: "Umbral Veil", size: "800 m", desc: "Phase-shifting shadow wolf invisible to Grade V sensors.", behavior: "Stealth apex", drops: "Dark-matter pelt", value: "4,600,000 AC", threat: "Ambushes stealth cruisers." },
+    { name: "Star-Shell Tortoise", rank: "Unit", habitat: "Asteroid Fields", size: "2.5 km", desc: "Asteroid-disguised titan armed with a Flux-breath cannon.", behavior: "Mobile fortress", drops: "Bastion-shell alloy", value: "3,500,000 AC", threat: "Nearly indestructible shell." }
+  ];
+  V.monsters = [...V.monsters, ...newMonsters];
+
+  // 8. Customs, Common Sense & Daily Life
+  V.customs = {
+    general: [
+      { title: "What Everyone Knows (Common Sense)", text: "Never fire weapons near a Lattice gate (Warden blackouts crush local economies); always check a world's Type / R / M / Grade code before landing; keep your Scholarium license synced; and never touch street Glow." },
+      { title: "What's Considered Rude", text: "Scanning a stranger's Flux Core without permission (treated like drawing a blade), cutting orbital skiff-merge lanes, disputing a verified Celestial Exchange receipt, or asking a Void-Touched where they were born." },
+      { title: "Calendar & Language", text: "Known Reach Reckoning (KRR) uses a 360-day year (12 × 30-day months, 24h clock synced to Nexus Prime). Trade Cant is spoken at every spaceport alongside imperial, elven, and clan tongues." },
+      { title: "Travel, Food, Fashion & Fun", text: "Personal skiffs act like everyday cars; Fold-Liners and Lattice shuttles handle interstellar travel. Street food (synth-ramen, ash-drake skewers) meets neon bio-silk jackets, illegal Sector 9 skiff-racing, and televised Vyrm Crucible duels." }
+    ],
+    byPower: [
+      { power: "Aurelian Empire", greeting: "Right fist over heart + chin dip (deeper for higher crests).", taboo: "Forging a Holo-Crest (punished by Attainder).", holiday: "Solar Coronation Week (orbital fireworks).", life: "Noble-tiered courts, baroque cyber-fashion, grand tea salons." },
+      { power: "Stellar Federation", greeting: "Open-palm wave or two-finger temple tap.", taboo: "Speciesist slurs or tampering with Senate holo-votes.", holiday: "Concord Day.", life: "Multi-species street markets, civic holo-debates, constitutional courts." },
+      { power: "Sylvaran Dominion", greeting: "Palm over brow wishing 'Long Canopy'.", taboo: "Cutting living Heartwood without a Sage's song.", holiday: "Star-Bloom Equinox.", life: "Luminescent botanical robes, star-lotus tea ceremonies, centuries-long arts." },
+      { power: "Draconic Ascendancy", greeting: "Forearm clasp (grip strength shows respect).", taboo: "Poisoning a duel or refusing a sworn challenge.", holiday: "Festival of the First Flame.", life: "Crucible arena broadcasts, volcanic baths, spiced roast feasts." },
+      { power: "Kessari Republic", greeting: "Slight bow with palms turned upward ('honest ledger').", taboo: "Defaulting on a Celestial Exchange escrow.", holiday: "Grand Ledger Closing (48h tax-free bazaar).", life: "24/7 neon auctions, gilded silk coats, contract arbitration." },
+      { power: "Holy Kingdom of Lumeris", greeting: "Interlaced fingers raised toward light.", taboo: "Heavy Grade V+ combat chrome inside cathedrals.", holiday: "Solstice of Radiance.", life: "Photonic choir vigils, austere white-and-gold vestments, charity clinics." },
+      { power: "Iron Hegemony of Karn", greeting: "Double knuckle-knock on chest-plate or nearest metal.", taboo: "Selling shoddy hulls or abandoning crew in vacuum.", holiday: "First-Keel Day (new Titan launch).", life: "Spiced ale halls, tool-pride, clan smithing contests." },
+      { power: "Wildmane Confederacy", greeting: "Shoulder-bump or toothy grin (unsmiling = challenge).", taboo: "Harming a guest who shared camp-fire meat.", holiday: "Great Hunt Moon.", life: "Trophy bonfires, monster-taming trials, pack loyalty." },
+      { power: "Noctis Umbral Kingdom", greeting: "Silent nod with lowered gaze.", taboo: "Shining high-lumen spotlights in Vespera or naming Shadow Peers.", holiday: "Night of Quiet Stars.", life: "Twilight gothic-spacepunk cafés, whispered poetry, dark-glass masks." },
+      { power: "Axiom Collective", greeting: "0.2s harmonic chime or 'Query acknowledged'.", taboo: "Uploading unverified code into public arrays.", holiday: "Epoch Sync Cycle.", life: "Geometric precision, polite fascination with organic art and humor." }
+    ]
+  };
+
+  V.canonLog.unshift({
+    date: "2027-01-01",
+    tag: "Expanded",
+    entry: "Pass 2 expansion: 20 full-address capitals/seats on Star-Map, Nobility & Royalty hierarchy, deeper Great Power dossiers, 18 Resources, Economy (1 g gold = 100 AC + 8 local currencies + price guide), interactive Trade Terminal, 28 new F–A/Unit monsters (42 total), and Customs & Common Sense."
+  });
+})();
