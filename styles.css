@@ -1418,3 +1418,27 @@ html.lb-open, html.lb-open body { overflow: hidden !important; overscroll-behavi
 .bx-season p{margin:4px 0;font-size:13px}
 .bx-list{padding-left:18px;font-size:13.5px;line-height:1.5}
 @media (min-width:760px){.bx-grid{grid-template-columns:repeat(4,1fr)}.bx-filters{grid-template-columns:repeat(3,1fr)}.bx-mini{grid-template-columns:repeat(6,1fr)}}
+
+
+/* Figures roster */
+.fg-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fg-card{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--panel);text-decoration:none;color:var(--text)}
+.fg-thumb{position:relative;background:#05070e}
+.fg-img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top center;display:block}
+.fg-ph{width:100%;aspect-ratio:3/4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(circle at 50% 35%,#1b2a4a,#05070e 75%)}
+.fg-ph span{font-size:54px;font-weight:700;color:rgba(0,240,255,.55);font-family:inherit}
+.fg-ph small{font-size:10.5px;color:var(--muted)}
+.fg-rank{position:absolute;top:6px;right:6px;background:var(--amber);color:#05070e;font-weight:700;font-size:10.5px;border-radius:6px;padding:1px 6px}
+.fg-new{position:absolute;top:6px;left:6px;background:var(--magenta);color:#fff;font-size:10px;border-radius:6px;padding:1px 6px}
+.fg-body{padding:8px;display:flex;flex-direction:column;gap:3px}
+.fg-body strong{font-size:13px;line-height:1.25}
+.fg-body small{font-size:11px;color:var(--muted)}
+.fg-aff{color:var(--cyan)!important}
+.fg-detail h2{margin:10px 0 6px}
+.fg-hero{border-radius:14px;overflow:hidden;border:1px solid var(--border);background:#05070e}
+.fg-hero .fg-img{aspect-ratio:auto;object-fit:contain;max-height:78vh;margin:0 auto}
+.fg-hero .fg-ph{aspect-ratio:3/4}
+.fg-org-portrait{display:block;margin:-4px -4px 8px;border-radius:10px;overflow:hidden}
+.fg-org-portrait .fg-img{aspect-ratio:3/4;max-height:420px;object-fit:cover;object-position:top center}
+.fg-org-portrait .fg-ph{max-height:260px}
+@media (min-width:760px){.fg-grid{grid-template-columns:repeat(4,1fr)}}

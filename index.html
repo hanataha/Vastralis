@@ -91,7 +91,7 @@
           <a href="#/ranks" class="nav-tile"><span class="tile-k">06</span><strong>Ranks &amp; Tech</strong><small>Universal scale, paths &amp; Grade I–VII</small></a>
           <a href="#/ships" class="nav-tile"><span class="tile-k">07</span><strong>Ship Classes</strong><small>Skiff to Titan size comparison</small></a>
           <a href="#/guilds" class="nav-tile"><span class="tile-k">08</span><strong>Guilds &amp; Underworld</strong><small>10 guilds, economy &amp; 10 syndicates</small></a>
-          <a href="#/figures" class="nav-tile"><span class="tile-k">09</span><strong>Notable Figures</strong><small>24 rulers, hunters &amp; legends</small></a>
+          <a href="#/figures" class="nav-tile"><span class="tile-k">09</span><strong>Notable Figures</strong><small>164 rulers, hunters &amp; legends</small></a>
           <a href="#/nobility" class="nav-tile"><span class="tile-k">10</span><strong>Nobility &amp; Royalty</strong><small>Title ladder, crests &amp; hierarchies</small></a>
           <a href="#/resources" class="nav-tile"><span class="tile-k">11</span><strong>Resources</strong><small>18 minerals, alloys &amp; exotics</small></a>
           <a href="#/economy" class="nav-tile"><span class="tile-k">12</span><strong>Economy &amp; Prices</strong><small>1 g Gold = 100 AC, currencies &amp; costs</small></a>
@@ -318,17 +318,11 @@
     <section class="view" data-view="figures" id="view-figures">
       <div class="container page-pad">
         <div class="page-head">
-          <span class="hud-badge">DOSSIERS // 24 NAMED FIGURES</span>
+          <span class="hud-badge">DOSSIERS // FIGURES OF THE KNOWN REACH</span>
           <h2>Notable Figures</h2>
-          <p>Sovereigns, Archdukes, Guildmasters, and crime lords shaping the Silent Gate era.</p>
+          <p>Sovereigns, heirs, admirals, guild and criminal leaders, hunters, legends, scholars and rogues. Tap a portrait to open its dossier.</p>
         </div>
-        <div class="filter-row">
-          <input type="search" id="figure-search" class="hud-input" placeholder="Search name, faction, or power path..." />
-          <select id="figure-rank-filter" class="hud-select" aria-label="Filter by rank">
-            <option value="all">All Ranks</option>
-          </select>
-        </div>
-        <div id="figures-list" class="card-grid"></div>
+        <div id="figures-app"></div>
       </div>
     </section>
 
@@ -465,7 +459,7 @@
       <a href="#/bestiary">Bestiary</a>
       <a href="#/ships">Ship Classes</a>
       <a href="#/guilds">Guilds &amp; Crime</a>
-      <a href="#/figures">24 Figures</a>
+      <a href="#/figures">Figures</a>
       <a href="#/nobility">Nobility</a>
       <a href="#/resources">Resources</a>
       <a href="#/economy">Economy &amp; Prices</a>
@@ -495,6 +489,8 @@
   <script src="atlas-ui.js"></script>
   <script src="monsters-data.js"></script>
   <script src="bestiary-ui.js"></script>
+  <script src="figures-data.js"></script>
+  <script src="figures-ui.js"></script>
   <script src="lightbox.js"></script>
 </body>
 </html>

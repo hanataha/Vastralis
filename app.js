@@ -322,31 +322,7 @@
   gBtns.forEach(b => b.addEventListener("click", () => renderGuildTab(b.dataset.guildTab)));
   renderGuildTab("guilds");
 
-  // 12. Notable Figures
-  const figRankSel = document.getElementById("figure-rank-filter");
-  D.ranks.forEach(r => figRankSel.add(new Option(r.id + "-Class", r.id)));
-  function renderFigures() {
-    const q = document.getElementById("figure-search").value.trim().toLowerCase();
-    const rf = figRankSel.value;
-    const list = D.figures.filter(f => {
-      const okR = rf === "all" || f.rank === rf;
-      const okQ = !q || (f.name + f.faction + f.path + f.role).toLowerCase().includes(q);
-      return okR && okQ;
-    });
-    document.getElementById("figures-list").innerHTML = list.map(f => `
-      <article class="card">
-        <div class="card-head">
-          <h3>${f.name}</h3>
-          <span class="tag tag-amber">${f.rank}</span>
-        </div>
-        <div class="card-meta"><span>${f.faction}</span> · <span>${f.path}</span></div>
-        <p>${f.role}</p>
-      </article>
-    `).join("");
-  }
-  document.getElementById("figure-search").addEventListener("input", renderFigures);
-  figRankSel.addEventListener("change", renderFigures);
-  renderFigures();
+  // 12. Notable Figures: rendered by figures-ui.js
 
   // 13. Archive: Glossary, Eras, Canon Log
   function renderGlossary(q = "") {
