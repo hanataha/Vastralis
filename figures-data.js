@@ -1305,7 +1305,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Umbralkin",
-   "portrait": null
+   "portrait": "assets/figures/warden-leth.webp"
   },
   {
    "id": "novice-sera-lin",
@@ -1339,7 +1339,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/novice-sera-lin.webp"
   },
   {
    "id": "lodge-master-harun-dell",
@@ -1410,7 +1410,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Beastkin",
-   "portrait": null
+   "portrait": "assets/figures/tracker-vesh.webp"
   },
   {
    "id": "assay-mistress-qira",
@@ -1440,11 +1440,11 @@ window.VASTRALIS_FIGURES = {
     "Hunters' Lodge"
    ],
    "places": [],
-   "gender": "N",
+   "gender": "F",
    "group": "Guilds",
    "power": null,
    "raceGroup": "Crystallid",
-   "portrait": null
+   "portrait": "assets/figures/assay-mistress-qira.webp"
   },
   {
    "id": "beater-lio",
@@ -1478,7 +1478,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/beater-lio.webp"
   },
   {
    "id": "master-of-measures-suyin",
@@ -1512,7 +1512,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/master-of-measures-suyin.webp"
   },
   {
    "id": "examiner-pell",
@@ -1546,7 +1546,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Synthetic",
-   "portrait": null
+   "portrait": "assets/figures/examiner-pell.webp"
   },
   {
    "id": "adept-mira-sol",
@@ -1580,7 +1580,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Lumerian",
-   "portrait": null
+   "portrait": "assets/figures/adept-mira-sol.webp"
   },
   {
    "id": "archivist-oren",
@@ -1614,7 +1614,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Star-Elf",
-   "portrait": null
+   "portrait": "assets/figures/archivist-oren.webp"
   },
   {
    "id": "standards-chair-helga-ironkeel",
@@ -1682,7 +1682,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/master-shipwright-cassian-dole.webp"
   },
   {
    "id": "patent-arbiter-veyra-moss",
@@ -1716,7 +1716,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Star-Elf",
-   "portrait": null
+   "portrait": "assets/figures/patent-arbiter-veyra-moss.webp"
   },
   {
    "id": "yardmaster-brin",
@@ -1750,7 +1750,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Karn",
-   "portrait": null
+   "portrait": "assets/figures/yardmaster-brin.webp"
   },
   {
    "id": "apprentice-tiko",
@@ -1784,7 +1784,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Valkyr-Avian",
-   "portrait": null
+   "portrait": "assets/figures/apprentice-tiko.webp"
   },
   {
    "id": "concord-speaker-liora-kessari",
@@ -1855,7 +1855,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/trade-envoy-malik-soren.webp"
   },
   {
    "id": "factor-pella-nox",
@@ -1889,7 +1889,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Umbralkin",
-   "portrait": null
+   "portrait": "assets/figures/factor-pella-nox.webp"
   },
   {
    "id": "convoy-captain-joss",
@@ -1923,7 +1923,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Beastkin",
-   "portrait": null
+   "portrait": "assets/figures/convoy-captain-joss.webp"
   },
   {
    "id": "clerk-imri",
@@ -1957,7 +1957,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/clerk-imri.webp"
   },
   {
    "id": "governor-selene-ardent",
@@ -2028,7 +2028,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Karn",
-   "portrait": null
+   "portrait": "assets/figures/vault-warden-korv.webp"
   },
   {
    "id": "clearing-master-ivo",
@@ -2062,7 +2062,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Kessari",
-   "portrait": null
+   "portrait": "assets/figures/clearing-master-ivo.webp"
   },
   {
    "id": "auditor-nia",
@@ -2092,11 +2092,11 @@ window.VASTRALIS_FIGURES = {
     "Celestial Exchange"
    ],
    "places": [],
-   "gender": "N",
+   "gender": "F",
    "group": "Guilds",
    "power": null,
    "raceGroup": "Synthetic",
-   "portrait": null
+   "portrait": "assets/figures/auditor-nia.webp"
   },
   {
    "id": "teller-beni",
@@ -2130,7 +2130,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Guilds",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/teller-beni.webp"
   },
   {
    "id": "nadia-marrow",
