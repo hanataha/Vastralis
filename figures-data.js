@@ -3462,7 +3462,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/runner-vivi.webp"
   },
   {
    "id": "distributor-malo",
@@ -3496,7 +3496,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/distributor-malo.webp"
   },
   {
    "id": "commodore-ilyra-vane",
@@ -3567,7 +3567,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/commodore-drex.webp"
   },
   {
    "id": "captain-noll",
@@ -3601,7 +3601,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Synthetic",
-   "portrait": null
+   "portrait": "assets/figures/captain-noll.webp"
   },
   {
    "id": "lieutenant-sera-quill",
@@ -3635,7 +3635,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/lieutenant-sera-quill.webp"
   },
   {
    "id": "crew-jori",
@@ -3669,7 +3669,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/crew-jori.webp"
   },
   {
    "id": "0xvoid",
@@ -3737,7 +3737,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Synthetic",
-   "portrait": null
+   "portrait": "assets/figures/architect-lumen.webp"
   },
   {
    "id": "cell-lead-mothra-seven",
@@ -3771,7 +3771,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Moth-Weaver",
-   "portrait": null
+   "portrait": "assets/figures/cell-lead-mothra-seven.webp"
   },
   {
    "id": "operator-jin",
@@ -3805,7 +3805,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/operator-jin.webp"
   },
   {
    "id": "ping-tala",
@@ -3839,7 +3839,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/ping-tala.webp"
   },
   {
    "id": "prophet-kaelen",
@@ -3907,7 +3907,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Beastkin",
-   "portrait": null
+   "portrait": "assets/figures/shrine-captain-vorr.webp"
   },
   {
    "id": "raider-senn",
@@ -3941,7 +3941,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/raider-senn.webp"
   },
   {
    "id": "acolyte-mirae",
@@ -3975,7 +3975,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/acolyte-mirae.webp"
   },
   {
    "id": "shrine-captain-oth",
@@ -4009,7 +4009,7 @@ window.VASTRALIS_FIGURES = {
    "group": "Criminal Groups",
    "power": null,
    "raceGroup": "Umbralkin",
-   "portrait": null
+   "portrait": "assets/figures/shrine-captain-oth.webp"
   },
   {
    "id": "fleet-admiral-varek",
@@ -4052,7 +4052,7 @@ window.VASTRALIS_FIGURES = {
     "name": "Aurelian Sovereign Empire"
    },
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/fleet-admiral-varek.webp"
   },
   {
    "id": "grand-admiral-kora-vance",
@@ -4095,7 +4095,7 @@ window.VASTRALIS_FIGURES = {
     "name": "United Stellar Federation"
    },
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/grand-admiral-kora-vance.webp"
   },
   {
    "id": "fleet-admiral-tarek-okoro",
@@ -4138,7 +4138,7 @@ window.VASTRALIS_FIGURES = {
     "name": "United Stellar Federation"
    },
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/fleet-admiral-tarek-okoro.webp"
   },
   {
    "id": "prime-lattice-sub-mind",
@@ -4181,7 +4181,7 @@ window.VASTRALIS_FIGURES = {
     "name": "Axiom Collective"
    },
    "raceGroup": "Synthetic",
-   "portrait": null
+   "portrait": "assets/figures/prime-lattice-sub-mind.webp"
   },
   {
    "id": "lady-vespera-valcrest",
@@ -4222,7 +4222,7 @@ window.VASTRALIS_FIGURES = {
    "canonNamed": true,
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/lady-vespera-valcrest.webp"
   },
   {
    "id": "lord-julian-seraphine",
@@ -4263,7 +4263,7 @@ window.VASTRALIS_FIGURES = {
    "canonNamed": true,
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/lord-julian-seraphine.webp"
   },
   {
    "id": "princess-sylphira-vaelith",
@@ -4307,7 +4307,7 @@ window.VASTRALIS_FIGURES = {
     "name": "Sylvaran Dominion"
    },
    "raceGroup": "Star-Elf",
-   "portrait": null
+   "portrait": "assets/figures/princess-sylphira-vaelith.webp"
   },
   {
    "id": "senator-kofi-okoro-vance",
@@ -4348,7 +4348,7 @@ window.VASTRALIS_FIGURES = {
    "canonNamed": true,
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/senator-kofi-okoro-vance.webp"
   },
   {
    "id": "mirabel-kessari",
@@ -4392,7 +4392,7 @@ window.VASTRALIS_FIGURES = {
     "name": "Kessari Trade Republic"
    },
    "raceGroup": "Kessari",
-   "portrait": null
+   "portrait": "assets/figures/mirabel-kessari.webp"
   },
   {
    "id": "lady-nyxara-tenebris",
@@ -4438,7 +4438,7 @@ window.VASTRALIS_FIGURES = {
     "name": "Noctis Umbral Kingdom"
    },
    "raceGroup": "Umbralkin",
-   "portrait": null
+   "portrait": "assets/figures/lady-nyxara-tenebris.webp"
   },
   {
    "id": "empress-consort-aurelia-venn",
