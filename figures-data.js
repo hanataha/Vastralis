@@ -5405,7 +5405,7 @@ window.VASTRALIS_FIGURES = {
    "headline": null,
    "power": null,
    "raceGroup": "Unknown",
-   "portrait": null
+   "portrait": "assets/figures/the-unwritten-pilgrim.webp"
   },
   {
    "id": "ace-mercenary-cassia-comet-reyes",
@@ -5444,7 +5444,7 @@ window.VASTRALIS_FIGURES = {
    "headline": null,
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/ace-mercenary-cassia-comet-reyes.webp"
   },
   {
    "id": "ace-mercenary-jarek-iron-wolf-voss",
@@ -5483,7 +5483,7 @@ window.VASTRALIS_FIGURES = {
    "headline": null,
    "power": null,
    "raceGroup": "Beastkin",
-   "portrait": null
+   "portrait": "assets/figures/ace-mercenary-jarek-iron-wolf-voss.webp"
   },
   {
    "id": "professor-ilyra-quen",
@@ -5522,7 +5522,7 @@ window.VASTRALIS_FIGURES = {
    "headline": null,
    "power": null,
    "raceGroup": "Star-Elf",
-   "portrait": null
+   "portrait": "assets/figures/professor-ilyra-quen.webp"
   },
   {
    "id": "archivist-sage-oruvel-danek",
@@ -5561,7 +5561,7 @@ window.VASTRALIS_FIGURES = {
    "headline": null,
    "power": null,
    "raceGroup": "Crystallid",
-   "portrait": null
+   "portrait": "assets/figures/archivist-sage-oruvel-danek.webp"
   },
   {
    "id": "the-grey-magpie",
@@ -5595,7 +5595,7 @@ window.VASTRALIS_FIGURES = {
    "headline": null,
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/the-grey-magpie.webp"
   },
   {
    "id": "smuggler-king-dario-venn",
@@ -5629,7 +5629,7 @@ window.VASTRALIS_FIGURES = {
    "headline": null,
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/smuggler-king-dario-venn.webp"
   },
   {
    "id": "duelist-reva-glassblade-sato",
@@ -5663,7 +5663,7 @@ window.VASTRALIS_FIGURES = {
    "headline": null,
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/duelist-reva-glassblade-sato.webp"
   },
   {
    "id": "crown-prince-lucien-of-the-azure-throne",
@@ -5702,7 +5702,7 @@ window.VASTRALIS_FIGURES = {
     "name": "Aurelian Sovereign Empire"
    },
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/crown-prince-lucien-of-the-azure-throne.webp"
   },
   {
    "id": "lady-commander-thessaly-orne",
@@ -5741,7 +5741,7 @@ window.VASTRALIS_FIGURES = {
     "name": "Aurelian Sovereign Empire"
    },
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/lady-commander-thessaly-orne.webp"
   },
   {
    "id": "admiral-sage-nerissa-tidewhisper",
@@ -5777,7 +5777,7 @@ window.VASTRALIS_FIGURES = {
    "headline": null,
    "power": null,
    "raceGroup": "Abyssal Merfolk",
-   "portrait": null
+   "portrait": "assets/figures/admiral-sage-nerissa-tidewhisper.webp"
   },
   {
    "id": "general-kaelor-dawnlance",
@@ -5813,7 +5813,7 @@ window.VASTRALIS_FIGURES = {
    "headline": null,
    "power": null,
    "raceGroup": "Valkyr-Avian",
-   "portrait": null
+   "portrait": "assets/figures/general-kaelor-dawnlance.webp"
   },
   {
    "id": "huntmaster-orla-brine",
@@ -5852,7 +5852,7 @@ window.VASTRALIS_FIGURES = {
    "headline": null,
    "power": null,
    "raceGroup": "Abyssal Merfolk",
-   "portrait": null
+   "portrait": "assets/figures/huntmaster-orla-brine.webp"
   },
   {
    "id": "scholar-pilot-mei-lianzhou",
@@ -5891,7 +5891,7 @@ window.VASTRALIS_FIGURES = {
    "headline": null,
    "power": null,
    "raceGroup": "Human",
-   "portrait": null
+   "portrait": "assets/figures/scholar-pilot-mei-lianzhou.webp"
   },
   {
    "id": "rogue-broker-fen-half-coin-ardent",
@@ -5925,7 +5925,7 @@ window.VASTRALIS_FIGURES = {
    "headline": null,
    "power": null,
    "raceGroup": "Kitsune-Astral",
-   "portrait": null
+   "portrait": "assets/figures/rogue-broker-fen-half-coin-ardent.webp"
   },
   {
    "id": "legend-smith-haldor-emberhand",
@@ -5959,7 +5959,7 @@ window.VASTRALIS_FIGURES = {
    "headline": null,
    "power": null,
    "raceGroup": "Karn",
-   "portrait": null
+   "portrait": "assets/figures/legend-smith-haldor-emberhand.webp"
   }
  ],
  "rankOrder": [
