@@ -106,34 +106,52 @@
       </div>
     </section>
 
-    <!-- STAR-MAP EXPLORER -->
+    <!-- STAR-MAP EXPLORER (3D THREE.JS) -->
     <section class="view view-starmap" data-view="starmap" id="view-starmap">
       <div class="map-shell">
-        <canvas id="starmap-canvas"></canvas>
+        <div id="starmap-3d-wrap" class="map3d-wrap">
+          <div id="starmap-labels" class="map3d-labels"></div>
+        </div>
+
+        <div id="map-webgl-fallback" class="map-webgl-fallback hidden">
+          <h3>3D WebGL Unavailable</h3>
+          <p>Your browser does not have WebGL enabled. Explore the 9 Galaxies, 10 Great Powers, and Capitals from the other archive tabs below.</p>
+        </div>
 
         <div class="map-topbar">
           <div class="map-breadcrumbs" id="map-breadcrumbs"></div>
           <div class="map-controls">
-            <button type="button" class="hud-btn" id="map-up" title="Zoom up one level">↑ Up</button>
+            <button type="button" class="hud-btn hud-btn-cyan" id="map-up" title="Return / Zoom out one level">← Return</button>
+            <button type="button" class="hud-btn" id="map-home" title="Return to Known Reach top view">⌂ Home</button>
+            <button type="button" class="hud-btn" id="map-terr-toggle" title="Toggle Great Power territory overlays">Territories: ON</button>
+            <button type="button" class="hud-btn" id="map-legend-toggle" title="Power Territory Legend">Legend</button>
             <button type="button" class="hud-btn" id="map-zoom-in" title="Zoom in">+</button>
             <button type="button" class="hud-btn" id="map-zoom-out" title="Zoom out">−</button>
-            <button type="button" class="hud-btn" id="map-reset" title="Reset view">⟲</button>
-            <select id="map-seat-jump" class="hud-btn hud-select-mini" aria-label="Jump to Capital or Seat"><option value="">Jump to Capital / Seat…</option></select>
+            <select id="map-seat-jump" class="hud-btn hud-select-mini" aria-label="Jump to Power, Galaxy, or Capital"><option value="">Jump to Power / Galaxy / Capital…</option></select>
             <button type="button" class="hud-btn hud-btn-accent" id="map-lore-toggle">Lore</button>
           </div>
         </div>
 
-        <!-- Closable Lore Overlay -->
-        <aside class="map-overlay map-lore-panel" id="map-lore-panel" aria-label="Star-Map Lore">
+        <!-- Closable Territory Legend -->
+        <aside class="map-overlay map-legend-panel hidden" id="map-legend-panel" aria-label="Great Power Territory Legend">
           <div class="overlay-head">
-            <span class="overlay-kicker">ADDRESS HIERARCHY // LATTICE HUD</span>
+            <span class="overlay-kicker">GREAT POWER TERRITORIES // TAP TO ZOOM</span>
+            <button type="button" class="close-x" id="map-legend-close" aria-label="Close legend">×</button>
+          </div>
+          <div id="map-legend-list" class="legend-grid"></div>
+        </aside>
+
+        <!-- Closable Lore Overlay -->
+        <aside class="map-overlay map-lore-panel hidden" id="map-lore-panel" aria-label="Star-Map Lore">
+          <div class="overlay-head">
+            <span class="overlay-kicker">3D KNOWN REACH // LATTICE HUD</span>
             <button type="button" class="close-x" id="map-lore-close" aria-label="Close lore panel">×</button>
           </div>
           <p class="overlay-text">
-            Drag to pan, pinch or scroll to zoom. Tap any glowing node to inspect its registry data, or tap <strong>Drill Down</strong> to descend from <em>Galaxy › Region › Star System › Planet › Sector</em>.
+            <strong>1-finger drag</strong> orbits in 3D, <strong>pinch</strong> zooms, and <strong>2-finger drag</strong> pans. Tap any galaxy, power in the Legend, or capital to fly smoothly into its owned territory.
           </p>
           <p class="overlay-sub">
-            Only the 9 Lattice-linked galaxies of the <strong>Known Reach</strong> are charted here—countless unmapped galaxies drift beyond.
+            Tap again (or tap <strong>Enter</strong>) to descend <em>Galaxy › Region › Star System › Planet › Sector</em>. Use <strong>← Return</strong> or <strong>⌂ Home</strong> to zoom back out.
           </p>
         </aside>
 
@@ -443,7 +461,9 @@
     </div>
   </aside>
 
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <script src="data.js"></script>
+  <script src="starmap3d.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

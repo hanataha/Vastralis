@@ -1111,3 +1111,41 @@ window.VASTRALIS = {
     entry: "Pass 2 expansion: 20 full-address capitals/seats on Star-Map, Nobility & Royalty hierarchy, deeper Great Power dossiers, 18 Resources, Economy (1 g gold = 100 AC + 8 local currencies + price guide), interactive Trade Terminal, 28 new F–A/Unit monsters (42 total), and Customs & Common Sense."
   });
 })();
+
+
+// === 3D STAR-MAP METADATA ===
+(() => {
+  const V = window.VASTRALIS;
+  if (!V) return;
+
+  V.map3d = {
+    galaxies: {
+      "solis-aurelia":    { pos: [  0,  16,  -8], shape: "spiral",     radius: 11.5, tilt: [ 0.35,  0.18], core: "#fff2cc", arm: "#ffb84d", ownerPower: "aurelian",   capital: "Aurelion" },
+      "andaris":          { pos: [-30,   6,  12], shape: "barred",     radius: 10.5, tilt: [-0.28,  0.42], core: "#d8fbff", arm: "#00f0ff", ownerPower: "aurelian",   capital: "Valcrest Citadel" },
+      "veridian-spire":   { pos: [  6,  -5,  14], shape: "spiral",     radius: 11.0, tilt: [ 0.48, -0.25], core: "#d6ffe9", arm: "#38f59f", ownerPower: "sylvaran",   capital: "Elarion Bloom" },
+      "concordia-major":  { pos: [ 32,  10,   4], shape: "spiral",     radius: 11.2, tilt: [-0.32, -0.35], core: "#dceeff", arm: "#4da6ff", ownerPower: "federation", capital: "Concordia" },
+      "liberon-drift":    { pos: [ 28,  28, -16], shape: "irregular",  radius:  9.5, tilt: [ 0.22,  0.50], core: "#e0f7ff", arm: "#7dd3fc", ownerPower: "federation", capital: "Bastion-7" },
+      "pyre-vyrm":        { pos: [ 24, -22, -10], shape: "elliptical", radius: 10.2, tilt: [-0.45,  0.15], core: "#ffe2c6", arm: "#ff5733", ownerPower: "vyrm",       capital: "Vyrmspire" },
+      "wildreach-expanse":{ pos: [-42, -18, -12], shape: "irregular",  radius: 10.5, tilt: [ 0.18, -0.45], core: "#f3e8ff", arm: "#a855f7", ownerPower: "wildmane",   capital: "Kraghold Drift" },
+      "umbral-veil":      { pos: [-14, -28,  16], shape: "elliptical", radius:  9.8, tilt: [ 0.55,  0.30], core: "#ffd6ee", arm: "#ff2a9d", ownerPower: "noctis",     capital: "Vespera Sanctum" },
+      "null-lattice-rim": { pos: [ 48,  -8, -20], shape: "barred",     radius:  9.6, tilt: [-0.25,  0.48], core: "#cffafe", arm: "#22d3ee", ownerPower: "axiom",      capital: "Zero-Point Array" }
+    },
+    powerTerritories: [
+      { id: "aurelian",   name: "Aurelian Sovereign Empire",   short: "Aurelian",   color: "#ffb84d", galaxies: ["solis-aurelia", "andaris", "veridian-spire", "null-lattice-rim"], capital: "Aurelion",         note: "Largest multi-galaxy empire (4 galaxies)" },
+      { id: "federation", name: "United Stellar Federation",   short: "Federation", color: "#4da6ff", galaxies: ["concordia-major", "liberon-drift"],                              capital: "Concordia",        note: "200+ species democracy spanning 2 galaxies" },
+      { id: "sylvaran",   name: "Sylvaran Dominion",           short: "Sylvaran",   color: "#38f59f", galaxies: ["veridian-spire"],                                                capital: "Elarion Bloom",    note: "Heartwood Arm of Veridian Spire" },
+      { id: "vyrm",       name: "Draconic Ascendancy of Vyrm", short: "Vyrm",       color: "#ff5733", galaxies: ["pyre-vyrm"],                                                     capital: "Vyrmspire",        note: "Cinder Core of Pyre-Vyrm" },
+      { id: "kessari",    name: "Kessari Trade Republic",      short: "Kessari",    color: "#ffd859", galaxies: ["veridian-spire", "andaris"],                                     capital: "Kessara Prime",    note: "Golden Rim & Halcyon Ring trade enclaves" },
+      { id: "lumeris",    name: "Holy Kingdom of Lumeris",     short: "Lumeris",    color: "#ffe066", galaxies: ["pyre-vyrm"],                                                     capital: "Solenne Basilica", note: "Radiant Halo of Pyre-Vyrm" },
+      { id: "karn",       name: "Iron Hegemony of Karn",       short: "Karn",       color: "#ff7a3d", galaxies: ["concordia-major"],                                               capital: "Kharos Forge",     note: "Iron Anvil shipyards of Concordia Major" },
+      { id: "wildmane",   name: "Wildmane Confederacy",        short: "Wildmane",   color: "#f97316", galaxies: ["wildreach-expanse"],                                             capital: "Kraghold Drift",   note: "Savanna Rim & Fang-Nebula frontier" },
+      { id: "noctis",     name: "Noctis Umbral Kingdom",       short: "Noctis",     color: "#c084fc", galaxies: ["umbral-veil"],                                                   capital: "Vespera Sanctum",  note: "Shadow Core of Umbral Veil" },
+      { id: "axiom",      name: "Axiom Collective",            short: "Axiom",      color: "#22d3ee", galaxies: ["null-lattice-rim"],                                              capital: "Zero-Point Array", note: "Logic Array on the Null-Lattice Rim" }
+    ],
+    hazards: [
+      { id: "the-maw",            name: "The Maw",            galaxy: "wildreach-expanse", offset: [-6, -3, -5], color: "#ef4444", kind: "vortex", desc: "Monster-infested galactic core swarming with Iron-Maw Behemoths & Broodmothers." },
+      { id: "graveyard-of-stars", name: "Graveyard of Stars", galaxy: "pyre-vyrm",         offset: [ 4, -5,  5], color: "#94a3b8", kind: "debris", desc: "Three shattered systems of Twin-Flame War dreadnoughts haunted by Ghost Fleet." },
+      { id: "the-silent-gate",    name: "The Silent Gate",    galaxy: "null-lattice-rim",  offset: [ 8,  2, -6], color: "#e879f9", kind: "gate",   desc: "Awakened Grade VII Precursor arch opening toward an unmapped tenth galaxy." }
+    ]
+  };
+})();
