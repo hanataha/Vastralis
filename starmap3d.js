@@ -1,45 +1,152 @@
-// Vastralis 3D Star-Map Engine — pass 3: 20 galaxies, multi-galaxy territories, dense procedural drill-down
-(() => {
-  const D = window.VASTRALIS;
-  if (!D || !D.map3d) return;
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-  const container = document.getElementById("starmap-3d-wrap");
-  const labelsLayer = document.getElementById("starmap-labels");
-  const fallbackEl = document.getElementById("map-webgl-fallback");
-  if (!container) return;
-  if (!window.THREE) { if (fallbackEl) fallbackEl.classList.remove("hidden"); return; }
+// Vastralis 3D Star-Map Explorer (Rebuilt Clean Architecture)
+// Levels: Reach -> Galaxy -> Region -> System -> Planet
+// Single scene manager, OrbitControls (iOS Safari touch/pinch), lazy WebP art sprites, proper dispose().
+
+const D = window.VASTRALIS;
+const container = document.getElementById("starmap-3d-wrap");
+const labelsLayer = document.getElementById("starmap-labels");
+const hudPanel = document.getElementById("map-hud-panel");
+const lorePanel = document.getElementById("map-lore-panel");
+const legendPanel = document.getElementById("map-legend-panel");
+const breadcrumbsEl = document.getElementById("map-breadcrumbs");
+const fallbackEl = document.getElementById("map-webgl-fallback");
+
+if (!D || !container) {
+  console.warn("Vastralis Star-Map: missing data or container.");
+} else {
+  initStarMap();
+}
+
+function initStarMap() {
+  // Prevent duplicate canvas if reloaded
+  container.querySelectorAll("canvas").forEach(c => c.remove());
 
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
-  } catch (e) {
+  } catch (err) {
     if (fallbackEl) fallbackEl.classList.remove("hidden");
     return;
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
-  renderer.setClearColor(0x040710, 1);
-  Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block", touchAction: "none" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setClearColor(0x02040b, 1);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.domElement.style.display = "block";
+  renderer.domElement.style.width = "100%";
+  renderer.domElement.style.height = "100%";
+  renderer.domElement.style.touchAction = "none";
+  renderer.domElement.addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
+  renderer.domElement.addEventListener("gesturechange", e => e.preventDefault(), { passive: false });
   container.insertBefore(renderer.domElement, labelsLayer);
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x040710, 0.0016);
-  const camera = new THREE.PerspectiveCamera(48, 1, 0.5, 1400);
+  const camera = new THREE.PerspectiveCamera(46, 1, 0.5, 2200);
+  camera.position.set(0, 260, 320);
 
-  function makeGlowTexture() {
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.rotateSpeed = 0.72;
+  controls.zoomSpeed = 0.9;
+  controls.panSpeed = 0.75;
+  controls.screenSpacePanning = true;
+  controls.minPolarAngle = 0.14;
+  controls.maxPolarAngle = Math.PI - 0.14;
+  controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+
+  scene.add(new THREE.AmbientLight(0x8aa4d6, 0.95));
+  const keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
+  keyLight.position.set(80, 140, 100);
+  scene.add(keyLight);
+
+  // ---------- Shared Textures & Cache ----------
+  const texLoader = new THREE.TextureLoader();
+  const texCache = new Map();
+
+  function makeGlowTex() {
     const c = document.createElement("canvas");
-    c.width = 64; c.height = 64;
+    c.width = c.height = 64;
     const ctx = c.getContext("2d");
     const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
     g.addColorStop(0, "rgba(255,255,255,1)");
-    g.addColorStop(0.22, "rgba(255,255,255,0.85)");
-    g.addColorStop(0.55, "rgba(255,255,255,0.22)");
+    g.addColorStop(0.28, "rgba(255,255,255,0.72)");
+    g.addColorStop(0.65, "rgba(255,255,255,0.16)");
     g.addColorStop(1, "rgba(255,255,255,0)");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 64, 64);
-    return new THREE.CanvasTexture(c);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.userData.shared = true;
+    return t;
   }
-  const glowTex = makeGlowTexture();
+  const glowTex = makeGlowTex();
 
+  function getArtTexture(id) {
+    const url = D.map3d.images && D.map3d.images[id];
+    if (!url) return null;
+    if (texCache.has(url)) return texCache.get(url);
+    const t = texLoader.load(url);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.minFilter = THREE.LinearFilter;
+    t.magFilter = THREE.LinearFilter;
+    t.userData.shared = true;
+    texCache.set(url, t);
+    return t;
+  }
+
+  // ---------- Background Starfield ----------
+  const bgGroup = new THREE.Group();
+  scene.add(bgGroup);
+  (function buildStarfield() {
+    const count = 900;
+    const pos = new Float32Array(count * 3);
+    const col = new Float32Array(count * 3);
+    const rng = mulberry32(hashSeed("vastralis-bg-v4"));
+    const pal = [0x9ec5ff, 0xffffff, 0xffe4b5, 0x80f0ff, 0xe8b4ff];
+    const tmp = new THREE.Color();
+    for (let i = 0; i < count; i++) {
+      const r = 520 + rng() * 680;
+      const th = rng() * Math.PI * 2;
+      const ph = Math.acos(2 * rng() - 1);
+      pos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+      pos[i * 3 + 1] = r * Math.cos(ph);
+      pos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+      tmp.setHex(pal[Math.floor(rng() * pal.length)]);
+      col[i * 3] = tmp.r; col[i * 3 + 1] = tmp.g; col[i * 3 + 2] = tmp.b;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    bgGroup.add(new THREE.Points(geo, new THREE.PointsMaterial({
+      size: 2.2, map: glowTex, vertexColors: true, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending
+    })));
+  })();
+
+  const contentGroup = new THREE.Group();
+  scene.add(contentGroup);
+
+  // Proper recursive dispose of geometries, materials, and non-shared textures
+  function disposeGroup(group) {
+    while (group.children.length) {
+      const child = group.children[0];
+      group.remove(child);
+      child.traverse(obj => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          mats.forEach(m => {
+            if (m.map && !m.map.userData?.shared) m.map.dispose();
+            m.dispose();
+          });
+        }
+      });
+    }
+  }
+
+  // ---------- Deterministic PRNG & Naming ----------
   function hashSeed(str) {
     let h = 2166136261 >>> 0;
     for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
@@ -47,437 +154,357 @@
   }
   function mulberry32(a) {
     return function () {
-      a |= 0; a = (a + 0x6D2B79F5) | 0;
-      let t = Math.imul(a ^ (a >>> 15), 1 | a);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      let t = (a += 0x6D2B79F5);
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
   const pick = (rng, arr) => arr[Math.floor(rng() * arr.length)];
-  const ri = (rng, a, b) => a + Math.floor(rng() * (b - a + 1));
+  const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 
-  const OWN_COLOR = D.map3d.ownerColors || {};
-  const OWN_NAME = D.map3d.ownerNames || {};
-  const ownerColor = id => OWN_COLOR[id] || "#94a3b8";
-  const ownerName = id => OWN_NAME[id] || id;
-
-  // ---------- Naming styles per owner ----------
-  const NAME_STYLE = {
-    aurelian:   { a: ["Aurel", "Sol", "Cassian", "Valer", "Lucen", "Imper", "Aurum", "Cael", "Regn", "Laur"], b: ["ia", "on", "is", "ara", "ium", "eth"] },
-    federation: { a: ["Nova", "Liber", "Concord", "Unity", "Merid", "Harbo", "Civic", "Feder", "Pax", "Demer"], b: ["a", "is", "on", "ia"] },
-    sylvaran:   { a: ["Syl", "Elar", "Lirae", "Vael", "Thal", "Aer", "Ilyr", "Fael", "Lor", "Nym"], b: ["aeth", "iel", "wyn", "ara", "ion"] },
-    vyrm:       { a: ["Vyrm", "Drak", "Ign", "Cinder", "Ash", "Pyre", "Skarn", "Gorath", "Kael", "Rhaza"], b: ["ak", "or", "ath", "un", "ix"] },
-    kessari:    { a: ["Kess", "Aure", "Mirab", "Talia", "Gild", "Ledger", "Coin", "Amber", "Saff", "Quen"], b: ["ara", "is", "en", "ai"] },
-    lumeris:    { a: ["Lum", "Solen", "Celest", "Radi", "Halo", "Seraph", "Auror", "Elysi", "Dawn", "Lucen"], b: ["is", "a", "iel", "or"] },
-    karn:       { a: ["Khar", "Torgr", "Dain", "Brund", "Kazad", "Grim", "Dun", "Morad", "Anv", "Karn"], b: ["ak", "un", "or", "im"] },
-    wildmane:   { a: ["Krag", "Ragn", "Fang", "Blood", "Skarn", "Ulv", "Grau", "Hrol", "Varg", "Yrr"], b: ["ar", "ok", "un", "ak"] },
-    noctis:     { a: ["Vesp", "Nyx", "Umbr", "Teneb", "Noct", "Shad", "Obsid", "Vel", "Mor", "Ebon"], b: ["a", "is", "or", "yn"] },
-    axiom:      { a: ["Ax", "Nul", "Log", "Vect", "Quant", "Hex", "Prim", "Ciph", "Node", "Sigm"], b: ["on", "ix", "a", "or"] },
-    other:      { a: ["Vael", "Korr", "Zyn", "Oris", "Talen", "Sable", "Myr", "Kael", "Vex", "Lira", "Orr", "Veyr"], b: ["a", "is", "on", "eth", "ara"] }
+  const OWNER_SHORT = {
+    aurelian: "Aurelian Empire", federation: "Federation", sylvaran: "Sylvaran", vyrm: "Vyrm",
+    kessari: "Kessari", lumeris: "Lumeris", karn: "Karn", wildmane: "Wildmane",
+    noctis: "Noctis", axiom: "Axiom", "free-marches": "Free Marches", orrun: "Orrun Compact",
+    sable: "Sable Concord", veyra: "Veyra", independent: "Independent", contested: "Contested", syndicate: "Syndicates"
   };
-  const REGION_SUFFIX = {
-    aurelian: ["Crown", "Marches", "Reach", "Spiral", "Dominion"], federation: ["Sector", "Reach", "Expanse", "Belt", "Cluster"],
-    sylvaran: ["Canopy", "Bough", "Grove", "Bloom", "Glade"], vyrm: ["Crucible", "Pyre", "Fang", "Clutch", "Caldera"],
-    kessari: ["Exchange", "Bazaar", "Ledger", "Quay", "Rim"], lumeris: ["Halo", "Choir", "Sanctum", "Dawn", "Light"],
-    karn: ["Forge", "Anvil", "Deep", "Foundry", "Hold"], wildmane: ["Hunting Grounds", "Drift", "Packlands", "Run", "Wilds"],
-    noctis: ["Shroud", "Veil", "Deep", "Hollow", "Shade"], axiom: ["Array", "Lattice", "Cluster", "Node", "Matrix"],
-    other: ["Drift", "Reach", "Belt", "Frontier", "Marches", "Expanse"]
+
+  function ownerColor(id) { return (D.map3d.ownerColors && D.map3d.ownerColors[id]) || "#94a3b8"; }
+  function ownerName(id) { return (D.map3d.ownerNames && D.map3d.ownerNames[id]) || id || "Independent"; }
+  function galaxyOwnerInfo(gid) { return (D.map3d.galaxyOwners && D.map3d.galaxyOwners[gid]) || { shares: [["independent", 1]], canon: {} }; }
+  function galMeta(gid) { return D.map3d.galaxies[gid] || { pos: [0, 0, 0], radius: 11, shape: "spiral", core: "#ffffff", arm: "#38bdf8" }; }
+  function galPos(gid) { const p = galMeta(gid).pos; return new THREE.Vector3(p[0], p[1], p[2]); }
+  function galRadius(gid) { return galMeta(gid).radius || 11; }
+
+  const NAME_STYLES = {
+    aurelian: { pre: ["Sol", "Aur", "Val", "Seraph", "Cael", "Imper", "Reg", "Heli", "Vesper", "Cor"], suf: ["is", "ion", "ia", "crest", "ara", "eth", "on", "us", "ium", "an"], reg: ["Crown", "March", "Bastion", "Spiral", "Reach", "Dominion", "Veil"], lead: ["Duke", "Archduke", "Margrave", "Count", "Imperial Governor"] },
+    federation: { pre: ["Con", "Lib", "Soph", "Ver", "Civ", "Heli", "Pac", "Nov", "Al", "Merid"], suf: ["ia", "os", "on", "a", "is", "en", "ar", "ix", "um", "an"], reg: ["Core", "Sector", "Frontier", "Spiral", "Commons", "Drift", "Belt"], lead: ["Senator", "Governor", "Commissioner", "Fleet Admiral"] },
+    sylvaran: { pre: ["Elar", "Sylv", "Ael", "Lyr", "Thal", "Nym", "Vael", "Fae", "Orel", "Myr"], suf: ["ion", "aeth", "ia", "wyn", "iel", "or", "is", "an", "en", "ar"], reg: ["Canopy", "Arm", "Glade", "Bough", "Grove", "Bloom", "Spiral"], lead: ["High-Warden", "Arch-Druid", "Canopy Lord", "Star-Keeper"] },
+    vyrm: { pre: ["Vyrm", "Pyr", "Ign", "Drak", "Cind", "Kael", "Ash", "Vulk", "Scor", "Rath"], suf: ["spire", "os", "ar", "on", "ak", "eth", "ul", "or", "an", "ix"], reg: ["Core", "Crucible", "Rift", "Roost", "Caldera", "Spire", "Reach"], lead: ["Flame-Lord", "Dragon-Marshal", "Wyrm-Warden", "Crucible Khan"] },
+    kessari: { pre: ["Kess", "Halc", "Aur", "Gild", "Merc", "Zeph", "Vex", "Tal", "Oph", "Lux"], suf: ["ara", "on", "is", "ia", "ex", "um", "or", "al", "in", "os"], reg: ["Rim", "Exchange", "Expanse", "Spur", "Concourse", "Ledger", "Arc"], lead: ["Trade-Prince", "Syndic", "Factor-General", "Ledger-Lord"] },
+    lumeris: { pre: ["Solen", "Lum", "Sanct", "Dawn", "Seraph", "Clar", "Radi", "Aure", "Luc", "Bene"], suf: ["ne", "is", "ia", "on", "el", "ar", "um", "or", "a", "eth"], reg: ["Halo", "Choir", "Diocese", "Sanctuary", "Corona", "Spire", "Light"], lead: ["Arch-Prelate", "Light-Warden", "Canon-Lord", "Solar Bishop"] },
+    karn: { pre: ["Khar", "Fer", "Brog", "Thun", "Anv", "Drak", "Grim", "Vulk", "Tor", "Morg"], suf: ["os", "ak", "ul", "ar", "on", "en", "ik", "or", "um", "an"], reg: ["Anvil", "Deep", "Foundry", "Belt", "Forge", "Crucible", "Hold"], lead: ["Forge-Lord", "Iron-Thane", "Guild-Marshal", "Chief Artificer"] },
+    wildmane: { pre: ["Krag", "Fang", "Howl", "Grim", "Ror", "Skar", "Varg", "Tusk", "Bane", "Thorn"], suf: ["hold", "ar", "ok", "en", "ul", "ak", "or", "is", "an", "ek"], reg: ["Rim", "Drift", "Expanse", "Steppe", "Hunt", "Moot", "Border"], lead: ["War-Chief", "Pack-Alpha", "Clan-Reaver", "Hunt-Master"] },
+    noctis: { pre: ["Vesp", "Umb", "Nyx", "Shad", "Mor", "Velv", "Obsid", "Drav", "Sable", "Cinder"], suf: ["era", "is", "on", "a", "eth", "or", "ix", "ul", "an", "in"], reg: ["Core", "Shroud", "Rim", "Veil", "Deep", "Sanctum", "Hollow"], lead: ["Blood-Count", "Night-Duke", "Umbral Warden", "Shadow-Regent"] },
+    axiom: { pre: ["Zero", "Null", "Vec", "Log", "Syn", "Quanta", "Ax", "Hex", "Nod", "Kip"], suf: ["-0", "-7", "-9", "-Prime", "-Array", "-Core", "-Node", "-4", "-X", "-12"], reg: ["Array", "Expanse", "Lattice", "Margin", "Matrix", "Sector", "Grid"], lead: ["Sub-Mind", "Logic-Node", "Directive-Unit", "Array-Overseer"] },
+    "free-marches": { pre: ["Mar", "Vane", "Oakh", "Ald", "Bren", "Kest", "Corv", "Hald", "Wren", "Tarn"], suf: ["ia", "ton", "hold", "mark", "on", "is", "ar", "en", "ford", "ale"], reg: ["March", "League", "Border", "Reach", "Charter", "Commons", "Drift"], lead: ["Lord-Charter", "Free Baron", "March-Warden", "Marshal"] },
+    orrun: { pre: ["Thal", "Orr", "Pelag", "Abyss", "Nere", "Cor", "Mar", "Tide", "Syr", "Vael"], suf: ["un", "is", "os", "ia", "ar", "en", "al", "on", "ea", "um"], reg: ["Deep", "Trench", "Current", "Reef", "Basin", "Shelf", "Drift"], lead: ["Tide-Speaker", "Abyssal Archon", "Reef-Lord", "Compact Envoy"] },
+    sable: { pre: ["Sab", "Kits", "Moth", "Lune", "Silk", "Vael", "Astri", "Myr", "Shira", "Tala"], suf: ["le", "en", "ia", "or", "is", "an", "eth", "un", "ar", "el"], reg: ["Concord", "Weave", "Spur", "Lantern", "Canopy", "Veil", "Arc"], lead: ["Silk-Regent", "Lantern-Lord", "House-Envoy", "Star-Weaver"] },
+    veyra: { pre: ["Veyr", "Ast", "Kyr", "Zan", "Oph", "Tael", "Syr", "Vorn", "Cael", "Nyr"], suf: ["a", "on", "is", "ar", "en", "ia", "ul", "or", "ex", "an"], reg: ["Marches", "Ascent", "Reach", "Frontier", "Crown", "Spiral", "Rim"], lead: ["Ascendant", "March-Consul", "Star-Prefect", "Veyran Warden"] },
+    syndicate: { pre: ["Nad", "Red", "Brim", "Vex", "Dusk", "Slag", "Cinder", "Krak", "Sable", "Rift"], suf: ["ir", "line", "port", "dock", "pit", "run", "den", "hub", "gate", "drift"], reg: ["Shroud", "Alley", "Drift", "Pocket", "Rim", "Backwater", "Belt"], lead: ["Boss", "Cartel Factor", "Dock-King", "Broker"] },
+    independent: { pre: ["Far", "Drift", "Rim", "Out", "Star", "Cairn", "Vane", "Opal", "Kestrel", "Barrow"], suf: ["post", "haven", "reach", "drift", "port", "vale", "star", "gate", "belt", "light"], reg: ["Frontier", "Drift", "Belt", "Rim", "Pocket", "Expanse", "Marches"], lead: ["Independent Mayor", "Free Captain", "Colonial Governor", "Charter Council"] }
   };
-  const usedNames = new Set();
-  function makeName(rng, owner, suffixList) {
-    const st = NAME_STYLE[owner] || NAME_STYLE.other;
-    for (let t = 0; t < 30; t++) {
-      const base = pick(rng, st.a) + pick(rng, st.b);
-      const n = suffixList ? base + " " + pick(rng, suffixList) : base;
-      if (!usedNames.has(n)) { usedNames.add(n); return n; }
-    }
-    return pick(rng, st.a) + pick(rng, st.b) + "-" + ri(rng, 10, 999);
-  }
+  const PLACE_TYPES = ["Core", "Trade", "Military", "Resource", "Frontier", "Black", "Abandoned"];
+  const PLANET_KINDS = ["Terrestrial", "Ocean World", "Forge World", "Ring-World", "Orbital Station", "Gas Giant Moon", "Ecumenopolis", "Mining Belt", "Ice World", "Sanctuary"];
+  const FEATURES = [
+    "Lattice relay buoy & customs beacon", "Orbital skiff-ring & fuel depot", "Rich Flux-crystal vein in outer belt",
+    "Ancient Precursor obelisk in high orbit", "Bonded Kessari freeport warehouse", "Automated shipyard drydock",
+    "Deep-space monster migration warning", "Noble house toll-station", "Neutral mercenary hiring hall",
+    "Sensor-dead nebula pocket", "Solar collector array & plasma refinery", "Pilgrim shrine & beacon spire"
+  ];
+  const SECTOR_KINDS = ["Orbital Spaceport", "High-Spire District", "Trade Concourse", "Guild Quarter", "Docking Ring", "Under-Level Neon Strip", "Noble Enclave", "Foundry Zone", "Flux-Core Reactor", "Customs Spire", "Black-Market Alley", "Defense Citadel", "Botanical Dome", "Jump-Gate Terminal"];
+  const GRADES = ["I", "II", "III", "IV", "V", "VI", "VII"];
 
-  const NOBLE_HOUSES = {
-    aurelian: ["House Valcrest", "House Seraphine", "House Aurelian", "House Lucerne", "House Caervan", "House Orlanth", "House Deymar"],
-    vyrm: ["Clan Vyrmhart", "Clan Skarnath", "Clan Pyrexis", "Clan Gorathun"],
-    sylvaran: ["Vaelith Line", "House Ilyrwyn", "House Faelara"],
-    lumeris: ["House Solenne", "Order of the Dawn Choir", "House Elysiar"],
-    karn: ["Ironbrow Clan", "Dunmorad Clan", "Kazadun Clan"],
-    noctis: ["Tenebris Family", "House Obsidyn", "House Velmor"],
-    kessari: ["House Kessari", "House Mirabai", "House Saffren"]
-  };
-  const NOBLE_TITLES = ["Baron", "Count", "Marquis", "Viscount", "Baronet"];
-  const FEATURES = ["orbital drydock", "Flux-crystal fields", "Lattice relay beacon", "ancient Precursor obelisk", "mercenary waystation",
-    "nebula refinery", "agri-domes", "frontier fortress", "smuggler anchorage", "Scholarium outpost", "ship graveyard", "sky-lane junction",
-    "monastery moon", "deep-core mine", "bio-dome arcology", "listening post"];
-  const TYPES = ["Core", "Trade", "Resource", "Military", "Frontier", "Backwater", "Abandoned", "Black"];
-  const GRADES = ["II", "III", "IV", "V", "VI"];
-
-  function leaderFor(rng, owner, level) {
-    const houses = NOBLE_HOUSES[owner];
-    if (houses && rng() < 0.7) {
-      const t = level === "region" ? pick(rng, ["Duke", "Duchess"]) : level === "system" ? pick(rng, ["Marquis", "Margrave"]) : level === "planet" ? pick(rng, ["Count", "Countess"]) : pick(rng, NOBLE_TITLES);
-      return t + " of " + pick(rng, houses);
-    }
-    const map = {
-      federation: { region: "Elected Regional Governor", system: "System Prefect", planet: "Planetary Council", sector: "Sector Administrator" },
-      sylvaran: { region: "Heartwood Warden", system: "Seed-Lord", planet: "Bloom-Keeper", sector: "Canopy Steward" },
-      vyrm: { region: "Pyre-Lord", system: "Crucible Champion", planet: "Claw-Baron", sector: "Scale-Captain" },
-      kessari: { region: "Senior Factor", system: "Senior Factor", planet: "Charter-Broker", sector: "Factor" },
-      lumeris: { region: "High Cardinal", system: "Solar Prelate", planet: "Cathedral Abbot", sector: "Halo-Knight Commander" },
-      karn: { region: "Foundry Lord", system: "Master Shipwright", planet: "Anvil-Thane", sector: "Forge-Warden" },
-      wildmane: { region: "Alpha-Chieftain", system: "Alpha-Chieftain", planet: "Blood-Captain", sector: "Fang-Hunter" },
-      noctis: { region: "Shadow Peer", system: "Obsidian Envoy", planet: "Veil-Warden", sector: "Veil-Warden" },
-      axiom: { region: "Logic-Cluster", system: "Caretaker Sub-Mind", planet: "Caretaker Sub-Mind", sector: "Process Node" }
-    };
-    if (map[owner]) return map[owner][level] || "Local Council";
-    return level === "region" ? "Frontier King / League Speaker" : level === "system" ? "Free Captain-Governor" : "Local Council";
+  function genName(rng, owner, isReg) {
+    const st = NAME_STYLES[owner] || NAME_STYLES.independent;
+    const base = pick(rng, st.pre) + pick(rng, st.suf);
+    return isReg ? base + " " + pick(rng, st.reg) : base;
   }
-
-  // ---------- Ownership ----------
-  function galaxyOwnerInfo(gid) {
-    return (D.map3d.galaxyOwners && D.map3d.galaxyOwners[gid]) || { shares: [["independent", 1]], canon: {} };
-  }
-  function weightedOwner(rng, shares) {
-    const total = shares.reduce((s, x) => s + x[1], 0);
-    let r = rng() * total;
-    for (const [o, w] of shares) { r -= w; if (r <= 0) return o; }
+  function pickShareOwner(rng, shares) {
+    let r = rng(), acc = 0;
+    for (const [o, w] of shares) { acc += w; if (r <= acc) return o; }
     return shares[0][0];
   }
 
-  // ---------- Procedural hierarchy (lazy + cached) ----------
-  const regionCache = new Map(), systemCache = new Map(), planetCache = new Map(), sectorCache = new Map();
+  // ---------- Lazy Procedural Generators (Cached) ----------
+  const cache = { regions: {}, systems: {}, planets: {}, sectors: {} };
 
   function getRegionsForGalaxy(gal) {
-    if (regionCache.has(gal.id)) return regionCache.get(gal.id);
+    if (cache.regions[gal.id]) return cache.regions[gal.id];
     const info = galaxyOwnerInfo(gal.id);
-    const out = (gal.regions || []).map((r, i) => ({
-      ...r, uncharted: false, canon: true,
-      owner: info.canon[r.id] || info.shares[0][0]
-    }));
-    out.forEach(r => usedNames.add(r.name));
-    const rng = mulberry32(hashSeed("p3reg:" + gal.id));
-    const target = ri(rng, 14, 22);
-    for (let i = out.length; i < target; i++) {
-      const owner = weightedOwner(rng, info.shares);
-      out.push({
-        id: gal.id + "-r" + i,
-        name: makeName(rng, owner, REGION_SUFFIX[owner] || REGION_SUFFIX.other),
-        owner, uncharted: true, canon: false, systems: [],
-        type: pick(rng, TYPES),
-        leader: leaderFor(rng, owner, "region")
+    const rng = mulberry32(hashSeed("reg:" + gal.id));
+    const total = 14 + Math.floor(rng() * 8);
+    const canon = (gal.regions || []).map((r, i) => {
+      const owner = (info.canon && info.canon[r.id]) || info.shares[0][0];
+      const ang = (i / Math.max(1, (gal.regions || []).length)) * Math.PI * 2 + 0.35;
+      const rad = 14 + (i % 3) * 8;
+      return { ...r, canon: true, uncharted: false, owner, ownerName: ownerName(owner), color: ownerColor(owner), _pos: [Math.cos(ang) * rad, (i - 1) * 1.6, Math.sin(ang) * rad] };
+    });
+    const list = [...canon];
+    const used = new Set(canon.map(r => r.name));
+    for (let i = canon.length; i < total; i++) {
+      const owner = pickShareOwner(rng, info.shares);
+      let name = genName(rng, owner, true);
+      if (used.has(name)) name += " " + (i + 1);
+      used.add(name);
+      const ang = ((i - canon.length) / Math.max(1, total - canon.length)) * Math.PI * 2 + rng() * 0.4;
+      const rad = 18 + rng() * 28;
+      const st = NAME_STYLES[owner] || NAME_STYLES.independent;
+      list.push({
+        id: gal.id + "-rg-" + i, name, canon: false, uncharted: true, owner, ownerName: ownerName(owner), color: ownerColor(owner),
+        type: pick(rng, PLACE_TYPES), R: Math.floor(rng() * 6), M: Math.floor(rng() * 6), grade: GRADES[Math.min(6, 1 + Math.floor(rng() * 5))],
+        leader: pick(rng, st.lead) + " of " + name.split(" ")[0], feature: pick(rng, FEATURES), systems: [],
+        _pos: [Math.cos(ang) * rad, (rng() - 0.5) * 8, Math.sin(ang) * rad]
       });
     }
-    out.forEach((r, i) => {
-      r.ownerName = ownerName(r.owner);
-      r.color = ownerColor(r.owner);
-      if (!r.leader) r.leader = leaderFor(rng, r.owner, "region");
-      r.desc = (r.canon ? "Charted region of " : "Procedurally charted minor region of ") + gal.name + ", held by " + r.ownerName + ".";
-      // stable placement: golden-angle spiral disc with slight vertical spread
-      const rr = 9 + 34 * Math.sqrt((i + 0.5) / out.length);
-      const ang = i * 2.39996 + (hashSeed(r.id) % 100) / 100;
-      r._pos = [Math.cos(ang) * rr, (((hashSeed(r.id + "y") % 100) / 100) - 0.5) * 9, Math.sin(ang) * rr];
-    });
-    regionCache.set(gal.id, out);
-    return out;
+    cache.regions[gal.id] = list;
+    return list;
   }
 
   function getSystemsForRegion(reg, gal) {
-    if (systemCache.has(reg.id)) return systemCache.get(reg.id);
-    const out = (reg.systems || []).map(s => ({ ...s, uncharted: false, canon: true, owner: reg.owner }));
-    out.forEach(s => usedNames.add(s.name));
-    const rng = mulberry32(hashSeed("p3sys:" + reg.id));
-    const target = ri(rng, 24, 52);
-    for (let i = out.length; i < target; i++) {
-      const owner = rng() < 0.88 ? reg.owner : "independent";
-      const nm = makeName(rng, owner, null) + (rng() < 0.35 ? "-" + ri(rng, 2, 19) : "");
-      out.push({
-        id: reg.id + "-s" + i, name: nm, owner, uncharted: true, canon: false, planets: [],
-        leader: leaderFor(rng, owner, "system")
+    const key = gal.id + "/" + reg.id;
+    if (cache.systems[key]) return cache.systems[key];
+    const rng = mulberry32(hashSeed("sys:" + key));
+    const total = 24 + Math.floor(rng() * 24);
+    const canon = (reg.systems || []).map((s, i) => {
+      const ang = i * 2.1 + 0.4, rad = 8 + i * 5;
+      return { ...s, canon: true, uncharted: false, owner: reg.owner, ownerName: reg.ownerName, color: reg.color, _pos: [Math.cos(ang) * rad, (rng() - 0.5) * 5, Math.sin(ang) * rad] };
+    });
+    const list = [...canon];
+    const used = new Set(canon.map(s => s.name));
+    const starTypes = ["G-Class Yellow", "A-Class White-Blue", "K-Class Amber", "M-Class Red Dwarf", "Binary Star", "Blue Giant", "Neutron Beacon"];
+    for (let i = canon.length; i < total; i++) {
+      let name = genName(rng, reg.owner, false) + (rng() < 0.35 ? "-" + (1 + Math.floor(rng() * 9)) : " System");
+      if (used.has(name)) name += " " + i;
+      used.add(name);
+      const ang = rng() * Math.PI * 2, rad = 10 + Math.pow(rng(), 0.7) * 40;
+      const st = NAME_STYLES[reg.owner] || NAME_STYLES.independent;
+      list.push({
+        id: reg.id + "-sy-" + i, name, canon: false, uncharted: true, owner: reg.owner, ownerName: reg.ownerName, color: reg.color,
+        star: pick(rng, starTypes), type: pick(rng, PLACE_TYPES), R: Math.floor(rng() * 6), M: Math.floor(rng() * 6), grade: GRADES[Math.min(6, 1 + Math.floor(rng() * 5))],
+        leader: pick(rng, st.lead), feature: pick(rng, FEATURES), planets: [],
+        _pos: [Math.cos(ang) * rad, (rng() - 0.5) * 14, Math.sin(ang) * rad]
       });
     }
-    out.forEach((s, i) => {
-      s.ownerName = ownerName(s.owner);
-      s.color = s.canon ? "#ffd27d" : ownerColor(s.owner);
-      if (!s.leader) s.leader = leaderFor(rng, s.owner, "system");
-      const rr = i === 0 && s.canon ? 0 : 6 + 40 * Math.sqrt((i + 0.5) / out.length);
-      const ang = i * 2.39996 + (hashSeed(s.id) % 100) / 100;
-      s._pos = [Math.cos(ang) * rr, (((hashSeed(s.id + "y") % 100) / 100) - 0.5) * 7, Math.sin(ang) * rr];
-      s.feature = pick(rng, FEATURES);
-      s.desc = (s.canon ? "Charted star system" : "Minor star system") + " in " + reg.name + " (" + gal.name + "), held by " + s.ownerName + ". Notable: " + s.feature + ".";
-    });
-    systemCache.set(reg.id, out);
-    return out;
+    cache.systems[key] = list;
+    return list;
   }
 
-  const BODY_KINDS = ["planet", "planet", "planet", "moon", "station", "ring"];
-  function getPlanetsForSystem(sys) {
-    if (planetCache.has(sys.id)) return planetCache.get(sys.id);
-    const out = (sys.planets || []).map(p => ({ ...p, uncharted: false, canon: true, owner: sys.owner }));
-    out.forEach(p => usedNames.add(p.name));
-    const rng = mulberry32(hashSeed("p3pl:" + sys.id));
-    const target = ri(rng, 4, 11);
-    const roman = ["II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
-    for (let i = out.length; i < target; i++) {
-      const kind = pick(rng, BODY_KINDS);
-      const base = sys.name.replace(/-\d+$/, "");
-      let name;
-      if (kind === "station") name = base + " Station " + pick(rng, ["Alpha", "Beta", "Gamma", "Kappa", "Sigma"]);
-      else if (kind === "ring") name = base + " Ring-" + ri(rng, 1, 4);
-      else if (kind === "moon") name = base + " " + roman[i % roman.length] + "-Moon";
-      else name = base + " " + roman[i % roman.length];
-      if (usedNames.has(name)) name += "-" + ri(rng, 2, 99);
-      usedNames.add(name);
-      const type = kind === "station" ? pick(rng, ["Military", "Trade", "Frontier"]) : pick(rng, TYPES);
-      out.push({
-        id: sys.id + "-p" + i, name, kind, type,
-        R: ri(rng, 0, 5), M: ri(rng, 0, 5), grade: pick(rng, GRADES),
-        owner: sys.owner, uncharted: true, canon: false,
-        isRing: kind === "ring",
-        leader: kind === "station" ? "Station Master" : leaderFor(rng, sys.owner, "planet"),
-        feature: pick(rng, FEATURES), sectors: []
+  function getPlanetsForSystem(sys, reg) {
+    if (cache.planets[sys.id]) return cache.planets[sys.id];
+    const rng = mulberry32(hashSeed("pl:" + sys.id));
+    const total = 4 + Math.floor(rng() * 7);
+    const canon = (sys.planets || []).map(p => ({ ...p, canon: true, uncharted: false, owner: reg.owner, ownerName: reg.ownerName, kind: p.kind || (p.type === "Core" ? "Capital World" : "Major World") }));
+    const list = [...canon];
+    const roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
+    const base = sys.name.replace(/ System$/i, "");
+    for (let i = canon.length; i < total; i++) {
+      const kind = pick(rng, PLANET_KINDS);
+      const isRing = kind === "Ring-World" || kind === "Orbital Station";
+      const name = rng() < 0.45 ? base + " " + roman[i % roman.length] : genName(rng, reg.owner, false) + (isRing ? " Station" : "");
+      const st = NAME_STYLES[reg.owner] || NAME_STYLES.independent;
+      list.push({
+        id: sys.id + "-pl-" + i, name, canon: false, uncharted: true, owner: reg.owner, ownerName: reg.ownerName, kind,
+        type: pick(rng, PLACE_TYPES), R: Math.floor(rng() * 6), M: Math.floor(rng() * 6), grade: GRADES[Math.min(6, 1 + Math.floor(rng() * 5))],
+        leader: pick(rng, st.lead), feature: pick(rng, FEATURES),
+        desc: kind + " in " + sys.name + " under " + reg.ownerName + ". " + pick(rng, FEATURES) + "."
       });
     }
-    out.forEach(p => {
-      p.ownerName = ownerName(p.owner);
-      if (!p.kind) p.kind = /Ring|Concordia|Array|Nexus|Station|Bastion/i.test(p.name) ? "ring" : "planet";
-      if (!p.feature) p.feature = pick(rng, FEATURES);
-      if (!p.desc) p.desc = "Minor " + p.kind + " in " + sys.name + ", held by " + p.ownerName + ". Notable: " + p.feature + ".";
-    });
-    planetCache.set(sys.id, out);
-    return out;
+    cache.planets[sys.id] = list;
+    return list;
   }
 
-  const SECTOR_LABELS = ["Orbital Dockyard", "Lower Undercity", "Flux Refinery Ward", "Skiff Transit Ring", "Outer Spire District", "Quiet Colony Belt",
-    "Neon Market Quarter", "Guild Quarter", "Noble Heights", "Hydroponic Terraces", "Old Foundry Ward", "Skyport Terminal"];
   function getSectorsForPlanet(pl) {
-    if (sectorCache.has(pl.id)) return sectorCache.get(pl.id);
-    const out = (pl.sectors || []).map(s => ({ ...s, uncharted: false, canon: true }));
-    const rng = mulberry32(hashSeed("p3sec:" + pl.id));
-    const target = ri(rng, 6, 14);
-    for (let i = out.length; i < target; i++) {
-      out.push({
-        id: pl.id + "-sec" + i,
-        name: "Sector " + (i + 1) + " · " + pick(rng, SECTOR_LABELS),
-        leader: leaderFor(rng, pl.owner, "sector"),
-        uncharted: true, canon: false,
-        desc: "Minor district on " + pl.name + "."
+    if (cache.sectors[pl.id]) return cache.sectors[pl.id];
+    const rng = mulberry32(hashSeed("sec:" + pl.id));
+    const total = 6 + Math.floor(rng() * 7);
+    const canon = (pl.sectors || []).map((name, i) => ({
+      id: pl.id + "-sc-" + i, name, canon: true, uncharted: false, owner: pl.owner, ownerName: pl.ownerName,
+      type: pl.type, R: pl.R, M: pl.M, grade: pl.grade, desc: "Canon sector of " + pl.name + "."
+    }));
+    const list = [...canon];
+    const used = new Set(canon.map(s => s.name));
+    for (let i = canon.length; i < total; i++) {
+      let name = pick(rng, SECTOR_KINDS) + " " + (i + 1);
+      if (used.has(name)) name += "B";
+      used.add(name);
+      list.push({
+        id: pl.id + "-sc-" + i, name, canon: false, uncharted: true, owner: pl.owner, ownerName: pl.ownerName,
+        type: pick(rng, PLACE_TYPES), R: Math.floor(rng() * 6), M: Math.floor(rng() * 6), grade: pl.grade || "IV",
+        feature: pick(rng, FEATURES), desc: "Local sector on " + pl.name + " (" + (pl.ownerName || "Independent") + ")."
       });
     }
-    sectorCache.set(pl.id, out);
-    return out;
+    cache.sectors[pl.id] = list;
+    return list;
   }
 
-  // ---------- Background ----------
-  const bgGroup = new THREE.Group();
-  scene.add(bgGroup);
-  {
-    const rng = mulberry32(9911);
-    const palette = [new THREE.Color("#dce9ff"), new THREE.Color("#00f0ff"), new THREE.Color("#ff8ad8"), new THREE.Color("#ffe2a8")];
-    const mk = (count, rMin, rMax, size, opacity) => {
-      const pos = new Float32Array(count * 3), col = new Float32Array(count * 3);
-      for (let i = 0; i < count; i++) {
-        const r = rMin + rng() * (rMax - rMin);
-        const th = rng() * Math.PI * 2, ph = Math.acos(2 * rng() - 1);
-        pos[i * 3] = r * Math.sin(ph) * Math.cos(th);
-        pos[i * 3 + 1] = r * Math.cos(ph);
-        pos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
-        const c = palette[Math.floor(rng() * palette.length)];
-        col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
-      }
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-      geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
-      return new THREE.Points(geo, new THREE.PointsMaterial({ size, map: glowTex, vertexColors: true, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending }));
-    };
-    bgGroup.add(mk(1800, 260, 520, 1.8, 0.65));
-    bgGroup.add(mk(90, 300, 560, 12, 0.16));
-  }
-  scene.add(new THREE.AmbientLight(0x6b82b0, 0.85));
-  const keyLight = new THREE.PointLight(0xffffff, 2.2, 400);
-  keyLight.position.set(20, 35, 30);
-  scene.add(keyLight);
-
-  const contentGroup = new THREE.Group();
-  scene.add(contentGroup);
-  function clearGroup(group) {
-    while (group.children.length) {
-      const ch = group.children[0];
-      group.remove(ch);
-      ch.traverse(obj => {
-        if (obj.geometry) obj.geometry.dispose();
-        if (obj.material) (Array.isArray(obj.material) ? obj.material : [obj.material]).forEach(m => m.dispose());
-      });
-    }
-  }
-
-  function buildParticleGalaxy(meta, seedStr, count) {
-    const g = new THREE.Group();
-    const rng = mulberry32(hashSeed(seedStr));
-    const positions = new Float32Array(count * 3), colors = new Float32Array(count * 3);
-    const coreCol = new THREE.Color(meta.core || "#ffffff");
-    const armCol = new THREE.Color(meta.arm || "#00f0ff");
-    const rad = meta.radius || 10;
-    const arms = meta.shape === "barred" ? 2 : meta.shape === "spiral" ? 3 : 1;
-    for (let i = 0; i < count; i++) {
-      let x = 0, y = 0, z = 0;
-      const frac = Math.pow(rng(), 0.78);
-      const r = frac * rad;
-      if (meta.shape === "elliptical") {
-        const th = rng() * Math.PI * 2, ph = Math.acos(2 * rng() - 1);
-        x = r * Math.sin(ph) * Math.cos(th); y = r * Math.cos(ph) * 0.55; z = r * Math.sin(ph) * Math.sin(th) * 0.85;
-      } else if (meta.shape === "irregular") {
-        const cluster = (i % 4) * 1.57;
-        const th = rng() * Math.PI * 2, rr = rng() * rad * 0.65;
-        x = Math.cos(cluster) * rad * 0.32 + Math.cos(th) * rr;
-        z = Math.sin(cluster) * rad * 0.32 + Math.sin(th) * rr;
-        y = (rng() - 0.5) * rad * 0.34;
-      } else {
-        const armAngle = ((i % arms) / arms) * Math.PI * 2;
-        const spin = frac * (meta.shape === "barred" ? 2.6 : 3.8);
-        const scatter = (rng() - 0.5) * (0.55 + frac * 1.3);
-        const angle = armAngle + spin + scatter * 0.35;
-        if (meta.shape === "barred" && frac < 0.32) { x = (rng() - 0.5) * rad * 0.7; z = (rng() - 0.5) * rad * 0.18; }
-        else { x = Math.cos(angle) * r; z = Math.sin(angle) * r; }
-        y = (rng() - 0.5) * (1.2 - frac * 0.85) * 1.8;
-      }
-      positions[i * 3] = x; positions[i * 3 + 1] = y; positions[i * 3 + 2] = z;
-      const c = coreCol.clone().lerp(armCol, Math.min(1, frac * 1.15));
-      colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-    g.add(new THREE.Points(geo, new THREE.PointsMaterial({ size: 1.45, map: glowTex, vertexColors: true, transparent: true, opacity: 0.92, depthWrite: false, blending: THREE.AdditiveBlending })));
-    const coreSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: meta.core || "#ffffff", transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
-    coreSprite.scale.set(rad * 0.72, rad * 0.72, 1);
-    g.add(coreSprite);
-    g.rotation.set(meta.tilt ? meta.tilt[0] : 0.25, 0, meta.tilt ? meta.tilt[1] : 0.1);
-    return g;
-  }
-
-  // ---------- State ----------
+  // ---------- State & Tween ----------
   const state = {
-    level: "reach", galaxy: null, region: null, system: null, planet: null,
-    selected: null, focusedPowerId: null, showTerritories: true, political: true, borderGroups: [], reachGalaxies: [],
-    interactives: [], orbiters: [], rotators: [], territoryMeshes: [], corridors: [], enclaveMarkers: []
+    level: "reach",
+    galaxy: null, region: null, system: null, planet: null,
+    selected: null,
+    focusedPowerId: null,
+    showTerritories: true,
+    political: true,
+    interactives: [],
+    orbiters: [],
+    rotators: [],
+    reachSprites: [],
+    borderGroups: [],
+    corridors: [],
+    enclaveMarkers: []
   };
-  const cam = { target: new THREE.Vector3(), theta: 0.42, phi: 1.12, dist: 250, velTheta: 0, velPhi: 0, fly: null };
 
-  function updateCameraTransform() {
-    cam.phi = Math.max(0.18, Math.min(Math.PI - 0.18, cam.phi));
-    cam.dist = Math.max(8, Math.min(1400, cam.dist));
-    const s = Math.sin(cam.phi);
-    camera.position.set(cam.target.x + cam.dist * s * Math.sin(cam.theta), cam.target.y + cam.dist * Math.cos(cam.phi), cam.target.z + cam.dist * s * Math.cos(cam.theta));
-    camera.lookAt(cam.target);
-  }
-  function flyTo(targetVec, dist, theta, phi, ms = 750) {
-    cam.velTheta = 0; cam.velPhi = 0;
-    cam.fly = { start: performance.now(), ms, fromTarget: cam.target.clone(), toTarget: targetVec.clone(), fromDist: cam.dist, toDist: dist,
-      fromTheta: cam.theta, toTheta: theta !== undefined ? theta : cam.theta, fromPhi: cam.phi, toPhi: phi !== undefined ? phi : cam.phi };
-  }
-  const isPortrait = () => (container.clientWidth || 390) < (container.clientHeight || 540) * 0.85;
+  let flyTween = null;
+  controls.addEventListener("start", () => { flyTween = null; });
 
-  // Fit a set of points with radii into view (accounts for portrait aspect)
-  function fitDistance(points, pad = 1.15) {
+  function flyTo(targetVec3, dist, azimuth, polar, durationMs = 700) {
+    const startTarget = controls.target.clone();
+    const startOffset = camera.position.clone().sub(startTarget);
+    const startSph = new THREE.Spherical().setFromVector3(startOffset);
+    const endTarget = targetVec3.clone();
+    const endSph = new THREE.Spherical(
+      Math.max(controls.minDistance, Math.min(controls.maxDistance, dist)),
+      Math.max(controls.minPolarAngle, Math.min(controls.maxPolarAngle, polar)),
+      azimuth
+    );
+    // Shortest angular path for theta
+    let dTheta = endSph.theta - startSph.theta;
+    while (dTheta > Math.PI) dTheta -= Math.PI * 2;
+    while (dTheta < -Math.PI) dTheta += Math.PI * 2;
+    flyTween = { t0: performance.now(), dur: durationMs, startTarget, endTarget, startSph, endSph, dTheta };
+  }
+
+  function stepFlyTween(now) {
+    if (!flyTween) return;
+    const raw = Math.min(1, (now - flyTween.t0) / flyTween.dur);
+    const k = raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
+    controls.target.lerpVectors(flyTween.startTarget, flyTween.endTarget, k);
+    const r = flyTween.startSph.radius + (flyTween.endSph.radius - flyTween.startSph.radius) * k;
+    const phi = flyTween.startSph.phi + (flyTween.endSph.phi - flyTween.startSph.phi) * k;
+    const theta = flyTween.startSph.theta + flyTween.dTheta * k;
+    const offset = new THREE.Vector3().setFromSpherical(new THREE.Spherical(r, phi, theta));
+    camera.position.copy(controls.target).add(offset);
+    if (raw >= 1) flyTween = null;
+  }
+
+  function hudCoverFraction() {
+    if (!hudPanel || hudPanel.classList.contains("hidden")) return 0;
+    return Math.min(0.42, (hudPanel.offsetHeight || 200) / Math.max(300, container.clientHeight || 640));
+  }
+
+  function framePoints(items, pad = 1.15, hudBottomFrac = 0) {
     const box = new THREE.Box3();
-    points.forEach(p => { box.expandByPoint(p.pos.clone().addScalar(p.r)); box.expandByPoint(p.pos.clone().addScalar(-p.r)); });
-    const size = new THREE.Vector3(), center = new THREE.Vector3();
-    box.getSize(size); box.getCenter(center);
+    items.forEach(({ pos, r = 0 }) => {
+      box.expandByPoint(new THREE.Vector3(pos.x - r, pos.y - r, pos.z - r));
+      box.expandByPoint(new THREE.Vector3(pos.x + r, pos.y + r, pos.z + r));
+    });
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
     const vFov = THREE.MathUtils.degToRad(camera.fov);
-    const aspect = camera.aspect || 0.5;
+    const aspect = Math.max(0.42, camera.aspect || 0.55);
     const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
-    const halfW = Math.max(size.x, size.z) / 2 + 4;
-    const halfH = Math.max(size.y, size.z * 0.6) / 2 + 4;
-    const dW = halfW / Math.tan(hFov / 2);
-    const dH = halfH / Math.tan(vFov / 2);
-    return { center, dist: Math.max(40, Math.max(dW, dH) * pad) };
+    const spanX = Math.max(size.x, 30);
+    const spanZ = Math.max(size.z, 30);
+    const usableV = Math.max(0.42, 1 - hudBottomFrac - 0.14);
+    const distV = (spanZ * 0.52) / (Math.tan(vFov / 2) * usableV);
+    const distH = (spanX * 0.54) / Math.tan(hFov / 2);
+    const dist = Math.max(distV, distH) * pad;
+    // Shift target slightly south (+Z) so framed items rise above the bottom HUD
+    if (hudBottomFrac > 0.05) center.z += dist * hudBottomFrac * 0.24;
+    return { center, dist };
   }
 
-  // ---------- UI refs ----------
-  const crumbsEl = document.getElementById("map-breadcrumbs");
-  const hudPanel = document.getElementById("map-hud-panel");
-  const lorePanel = document.getElementById("map-lore-panel");
-  const legendPanel = document.getElementById("map-legend-panel");
-  const terrBtn = document.getElementById("map-terr-toggle");
-  const returnBtn = document.getElementById("map-up");
+  // ---------- HUD Media (Image or Procedural Orb) ----------
+  function renderHudMedia(item) {
+    const wrap = document.getElementById("hud-media");
+    const img = document.getElementById("hud-img");
+    const fb = document.getElementById("hud-img-fallback");
+    if (!wrap || !img || !fb) return;
 
+    // Resolve image URL: direct id match, or if power focused, its capital galaxy image
+    const imgs = D.map3d.images || {};
+    let imgUrl = imgs[item.id];
+    if (!imgUrl && item.kind === "power" && item.data && item.data.galaxies && item.data.galaxies.length) {
+      imgUrl = imgs[item.data.galaxies[0]];
+    }
+
+    wrap.classList.remove("hidden");
+    if (imgUrl) {
+      img.src = imgUrl;
+      img.alt = item.name;
+      img.style.display = "block";
+      fb.classList.add("hidden");
+    } else {
+      img.removeAttribute("src");
+      img.style.display = "none";
+      const col = item.color || ownerColor(item.data && item.data.owner) || "#38bdf8";
+      const kind = (item.data && (item.data.kind || item.data.type)) || item.kind || "World";
+      const isRing = /ring|station|dyson|array|gate|bastion|docks/i.test(kind + " " + item.name);
+      fb.innerHTML =
+        '<div class="hud-orb" style="background:radial-gradient(circle at 32% 30%, #ffffff 0%, ' + col + ' 38%, #070b18 100%);box-shadow:0 0 28px ' + col + '66, inset -16px -14px 26px rgba(0,0,0,0.75)">' +
+        (isRing ? '<div class="hud-orb-ring" style="border-color:' + col + '"></div>' : "") +
+        '</div><span class="hud-orb-cap">' + esc(kind) + "</span>";
+      fb.classList.remove("hidden");
+    }
+  }
+
+  // ---------- HUD & Breadcrumbs ----------
   function renderBreadcrumbs() {
-    const parts = [{ label: "Known Reach", fn: () => goHome() }];
+    if (!breadcrumbsEl) return;
+    const parts = [{ label: "Known Reach", fn: goHome }];
+    if (state.focusedPowerId && state.level === "reach") {
+      const pt = D.map3d.powerTerritories.find(p => p.id === state.focusedPowerId);
+      parts.push({ label: pt ? pt.short : ownerName(state.focusedPowerId), fn: () => focusPower(state.focusedPowerId) });
+    }
     if (state.galaxy) parts.push({ label: state.galaxy.name, fn: () => enterGalaxy(state.galaxy) });
     if (state.region) parts.push({ label: state.region.name, fn: () => enterRegion(state.region) });
     if (state.system) parts.push({ label: state.system.name, fn: () => enterSystem(state.system) });
     if (state.planet) parts.push({ label: state.planet.name, fn: () => enterPlanet(state.planet) });
-    crumbsEl.innerHTML = "";
+    breadcrumbsEl.innerHTML = "";
     parts.forEach((p, idx) => {
-      if (idx > 0) { const sep = document.createElement("span"); sep.className = "crumb-sep"; sep.textContent = " › "; crumbsEl.appendChild(sep); }
-      const btn = document.createElement("button");
-      btn.type = "button"; btn.className = "crumb-btn"; btn.textContent = p.label;
-      btn.addEventListener("click", p.fn);
-      crumbsEl.appendChild(btn);
+      if (idx > 0) { const sep = document.createElement("span"); sep.textContent = " › "; sep.className = "bc-sep"; breadcrumbsEl.appendChild(sep); }
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "bc-btn" + (idx === parts.length - 1 ? " is-current" : "");
+      b.textContent = p.label;
+      b.addEventListener("click", p.fn);
+      breadcrumbsEl.appendChild(b);
     });
-    if (returnBtn) {
-      returnBtn.disabled = state.level === "reach" && !state.focusedPowerId;
-      returnBtn.style.opacity = returnBtn.disabled ? "0.45" : "1";
-    }
-  }
-  function closeAllOverlays() {
-    hudPanel?.classList.add("hidden"); lorePanel?.classList.add("hidden"); legendPanel?.classList.add("hidden");
-  }
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-
-  // Children list for dense levels
-  function childrenOfCurrent() {
-    if (state.level === "reach") return { title: "Galaxies", kind: "galaxy", list: D.galaxies.map(g => ({ kind: "galaxy", data: g, name: g.name, owner: null })) };
-    if (state.level === "galaxy") return { title: "Regions", kind: "region", list: getRegionsForGalaxy(state.galaxy).map(r => ({ kind: "region", data: r, name: r.name, owner: r.owner })) };
-    if (state.level === "region") return { title: "Star Systems", kind: "system", list: getSystemsForRegion(state.region, state.galaxy).map(s => ({ kind: "system", data: s, name: s.name, owner: s.owner })) };
-    if (state.level === "system") return { title: "Planets, Moons & Stations", kind: "planet", list: getPlanetsForSystem(state.system).map(p => ({ kind: "planet", data: p, name: p.name, owner: p.owner })) };
-    if (state.level === "planet") return { title: "Sectors", kind: "sector", list: getSectorsForPlanet(state.planet).map(s => ({ kind: "sector", data: s, name: s.name, owner: state.planet.owner })) };
-    return null;
+    const upBtn = document.getElementById("map-up");
+    if (upBtn) upBtn.disabled = state.level === "reach" && !state.focusedPowerId;
   }
 
-  function renderChildList(host, children, filterOwner) {
-    if (!children) return;
-    const wrap = document.createElement("div");
-    wrap.className = "hud-list";
-    wrap.innerHTML = '<div class="hud-list-head"><strong>' + esc(children.title) + ' (' + children.list.length + ')</strong></div>' +
-      '<input type="search" class="hud-input hud-list-search" placeholder="Search ' + esc(children.title.toLowerCase()) + '…" />' +
-      '<div class="hud-list-items"></div>';
-    host.appendChild(wrap);
-    const items = wrap.querySelector(".hud-list-items");
+  function renderHudList(title, rows, onPick) {
+    const old = hudPanel.querySelector(".hud-list");
+    if (old) old.remove();
+    if (!rows.length) return;
+    const box = document.createElement("div");
+    box.className = "hud-list";
+    box.innerHTML = '<div class="hud-list-head">' + esc(title) + ' (' + rows.length + ')</div>' +
+      (rows.length > 6 ? '<input type="search" class="hud-list-search" placeholder="Filter ' + esc(title.toLowerCase()) + '…" />' : "") +
+      '<div class="hud-list-rows"></div>';
+    const listEl = box.querySelector(".hud-list-rows");
     const draw = q => {
-      const term = (q || "").trim().toLowerCase();
-      const rows = children.list.filter(c => (!filterOwner || c.owner === filterOwner) && (!term || (c.name + " " + (c.owner ? ownerName(c.owner) : "")).toLowerCase().includes(term)));
-      items.innerHTML = rows.slice(0, 80).map((c, i) => {
-        const idx = children.list.indexOf(c);
-        const dot = c.owner ? '<span class="legend-dot" style="background:' + ownerColor(c.owner) + '"></span>' : (c.data.canon === false ? "" : "👑 ");
-        const minor = c.data.uncharted ? ' <small class="minor-tag">minor</small>' : "";
-        return '<button type="button" class="hud-list-row" data-idx="' + idx + '">' + dot + '<span>' + esc(c.name) + minor + '</span></button>';
-      }).join("") || '<p class="muted-note">No matches.</p>';
+      const f = (q || "").trim().toLowerCase();
+      listEl.innerHTML = "";
+      rows.filter(r => !f || r.label.toLowerCase().includes(f) || (r.sub || "").toLowerCase().includes(f)).slice(0, 60).forEach(r => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "hud-list-row";
+        b.innerHTML = '<span class="dot" style="background:' + (r.color || "#38bdf8") + '"></span><span class="lbl">' + esc(r.label) + '</span><span class="sub">' + esc(r.sub || "") + "</span>";
+        b.addEventListener("click", () => onPick(r));
+        listEl.appendChild(b);
+      });
     };
     draw("");
-    wrap.querySelector(".hud-list-search").addEventListener("input", e => draw(e.target.value));
-    items.addEventListener("click", e => {
-      const row = e.target.closest("[data-idx]");
-      if (!row) return;
-      const c = children.list[Number(row.dataset.idx)];
-      if (c.kind === "galaxy") enterGalaxy(c.data);
-      else if (c.kind === "region") enterRegion(c.data);
-      else if (c.kind === "system") enterSystem(c.data);
-      else if (c.kind === "planet") enterPlanet(c.data);
-      else if (c.kind === "sector") {
-        const it = state.interactives.find(x => x.id === c.data.id);
-        if (it) { state.selected = it; openHud(it, true); }
-      }
-    });
+    const inp = box.querySelector(".hud-list-search");
+    if (inp) inp.addEventListener("input", () => draw(inp.value));
+    hudPanel.appendChild(box);
   }
 
-  function openHud(item, keepList) {
+  function openHud(item) {
     state.selected = item;
     lorePanel?.classList.add("hidden");
     legendPanel?.classList.add("hidden");
     hudPanel.classList.remove("hidden");
     if (item.kind !== "power") hudPanel.classList.remove("power-focus");
+
     const d = item.data || {};
-    document.getElementById("hud-level-tag").textContent = (item.kind || "OBJECT").toUpperCase() + (d.uncharted ? " // MINOR · PROCEDURAL" : " // REGISTRY");
+    document.getElementById("hud-level-tag").textContent = (item.kind || "OBJECT").toUpperCase() + (d.uncharted ? " // MINOR · PROCEDURAL" : " // CANON REGISTRY");
     document.getElementById("hud-title").textContent = (item.isCapital ? "👑 " : item.isHazard ? "⚠ " : "") + item.name;
+    renderHudMedia(item);
 
     const addr = [];
     if (item.kind === "power") {
@@ -494,15 +521,16 @@
     const badges = [];
     if (d.uncharted) badges.push('<span class="tag tag-mag">Minor / Procedural</span>');
     else if (d.canon) badges.push('<span class="tag tag-amber">Canon</span>');
-    if (d.ownerName && item.kind !== "power") badges.push('<span class="tag" style="color:' + ownerColor(d.owner) + ';border-color:' + ownerColor(d.owner) + '">' + esc(d.ownerName) + '</span>');
-    if (d.type) badges.push('<span class="tag">' + d.type + '</span>');
-    if (d.kind && item.kind === "planet") badges.push('<span class="tag">' + esc(d.kind) + '</span>');
-    if (d.R !== undefined) badges.push('<span class="tag tag-green">R' + d.R + '</span>');
-    if (d.M !== undefined) badges.push('<span class="tag tag-mag">M' + d.M + '</span>');
-    if (d.grade) badges.push('<span class="tag tag-amber">Grade ' + d.grade + '</span>');
+    if (d.ownerName && item.kind !== "power") badges.push('<span class="tag" style="color:' + ownerColor(d.owner) + ';border-color:' + ownerColor(d.owner) + '">' + esc(d.ownerName) + "</span>");
+    if (d.type) badges.push('<span class="tag">' + esc(d.type) + "</span>");
+    if (d.kind && item.kind === "planet") badges.push('<span class="tag">' + esc(d.kind) + "</span>");
+    if (d.R !== undefined) badges.push('<span class="tag tag-green">R' + d.R + "</span>");
+    if (d.M !== undefined) badges.push('<span class="tag tag-mag">M' + d.M + "</span>");
+    if (d.grade) badges.push('<span class="tag tag-amber">Grade ' + esc(d.grade) + "</span>");
     if (item.kind === "galaxy") {
-      const info = galaxyOwnerInfo(d.id);
-      info.shares.forEach(([o, w]) => badges.push('<span class="tag" style="color:' + ownerColor(o) + ';border-color:' + ownerColor(o) + '">' + esc(ownerName(o)) + ' ' + Math.round(w * 100) + '%</span>'));
+      galaxyOwnerInfo(d.id).shares.forEach(([o, w]) => {
+        badges.push('<span class="tag" style="color:' + ownerColor(o) + ';border-color:' + ownerColor(o) + '">' + esc(OWNER_SHORT[o] || ownerName(o)) + " " + Math.round(w * 100) + "%</span>");
+      });
     }
     if (item.isHazard) badges.push('<span class="tag tag-mag">⚠ Hazard Zone</span>');
     document.getElementById("hud-badges").innerHTML = badges.join("");
@@ -521,8 +549,8 @@
 
     const acts = document.getElementById("hud-actions");
     acts.innerHTML = "";
-    const addBtn = (label, fn, cls = "btn btn-cyan") => {
-      const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = label; b.addEventListener("click", fn); acts.appendChild(b);
+    const addBtn = (label, fn) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-cyan"; b.textContent = label; b.addEventListener("click", fn); acts.appendChild(b);
     };
     if (item.kind === "galaxy" && state.level === "reach") addBtn("Enter Galaxy ›", () => enterGalaxy(d));
     if (item.kind === "region" && state.level === "galaxy") addBtn("Enter Region ›", () => enterRegion(d));
@@ -534,30 +562,52 @@
         if (g) addBtn("Enter " + g.name + " ›", () => enterGalaxy(g));
       });
     }
-    // child list
+
     const old = hudPanel.querySelector(".hud-list");
     if (old) old.remove();
     if (item.kind === "power") {
-      const list = (d.galaxies || []).concat(d.extra || []).map(gid => D.galaxies.find(g => g.id === gid)).filter(Boolean);
-      renderChildList(hudPanel, { title: "Owned Galaxies", kind: "galaxy", list: list.map(g => ({ kind: "galaxy", data: g, name: g.name })) });
-    } else if (!keepList || true) {
-      const ch = childrenOfCurrent();
-      if (ch && ch.kind !== item.kind) renderChildList(hudPanel, ch);
-      else if (ch && item.kind === "sector") renderChildList(hudPanel, ch);
+      const rows = (d.galaxies || []).map(gid => {
+        const g = D.galaxies.find(x => x.id === gid);
+        return g ? { label: g.name, sub: "Owned · Tap to enter", color: d.color, g } : null;
+      }).filter(Boolean);
+      renderHudList("Owned Galaxies", rows, r => enterGalaxy(r.g));
+    } else if (item.kind === "galaxy" && state.level === "galaxy") {
+      renderHudList("Regions", getRegionsForGalaxy(d).map(rg => ({ label: rg.name, sub: (rg.canon ? "★ " : "") + rg.ownerName, color: rg.color, rg })), r => enterRegion(r.rg));
+    } else if (item.kind === "region" && state.level === "region") {
+      renderHudList("Star Systems", getSystemsForRegion(d, state.galaxy).map(sy => ({ label: sy.name, sub: (sy.canon ? "★ " : "") + (sy.star || "System"), color: sy.color, sy })), r => enterSystem(r.sy));
+    } else if (item.kind === "system" && state.level === "system") {
+      renderHudList("Planets & Stations", getPlanetsForSystem(d, state.region).map(pl => ({ label: pl.name, sub: (pl.canon ? "★ " : "") + (pl.kind || pl.type), color: ownerColor(pl.owner), pl })), r => enterPlanet(r.pl));
+    } else if (item.kind === "planet" && state.level === "planet") {
+      renderHudList("Sectors", getSectorsForPlanet(d).map(sc => ({ label: sc.name, sub: sc.type + " · R" + sc.R + "/M" + sc.M, color: ownerColor(sc.owner), sc })), r => openHud({ id: r.sc.id, kind: "sector", name: r.sc.name, color: r.color, data: r.sc }));
     }
-    hudPanel.scrollTop = 0;
   }
 
-  // ---------- Level 0: Known Reach ----------
-  const galPosMap = {};
-  function galPos(gid) {
-    if (!galPosMap[gid]) {
-      const m = D.map3d.galaxies[gid];
-      galPosMap[gid] = new THREE.Vector3(...(m ? m.pos : [0, 0, 0]));
+  // ---------- Particle Dust Helper ----------
+  function buildDustRing(meta, seedStr, count, radiusScale = 1) {
+    const rng = mulberry32(hashSeed(seedStr));
+    const rad = (meta.radius || 11) * radiusScale;
+    const positions = new Float32Array(count * 3);
+    const colors = new Float32Array(count * 3);
+    const c1 = new THREE.Color(meta.core || "#ffffff");
+    const c2 = new THREE.Color(meta.arm || "#38bdf8");
+    const arms = meta.shape === "barred" ? 2 : 3;
+    for (let i = 0; i < count; i++) {
+      const frac = Math.pow(rng(), 0.72);
+      const r = frac * rad;
+      const ang = ((i % arms) / arms) * Math.PI * 2 + frac * 3.1 + (rng() - 0.5) * 0.9;
+      positions[i * 3] = Math.cos(ang) * r;
+      positions[i * 3 + 1] = (rng() - 0.5) * 1.4;
+      positions[i * 3 + 2] = Math.sin(ang) * r;
+      const c = c1.clone().lerp(c2, Math.min(1, frac * 1.1));
+      colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;
     }
-    return galPosMap[gid];
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    return new THREE.Points(geo, new THREE.PointsMaterial({
+      size: 1.5, map: glowTex, vertexColors: true, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending
+    }));
   }
-  function galRadius(gid) { const m = D.map3d.galaxies[gid]; return m ? m.radius : 10; }
 
   function mstEdges(ids) {
     if (ids.length < 2) return [];
@@ -575,432 +625,461 @@
     return edges;
   }
 
-  function buildReachScene() {
-    clearGroup(contentGroup);
-    state.interactives = []; state.orbiters = []; state.rotators = []; state.territoryMeshes = []; state.corridors = []; state.enclaveMarkers = []; state.borderGroups = []; state.reachGalaxies = [];
-
-    D.galaxies.forEach(gal => {
-      const meta = D.map3d.galaxies[gal.id] || { pos: [0, 0, 0], shape: "spiral", radius: 10 };
-      const pos = galPos(gal.id);
-      const gObj = buildParticleGalaxy(meta, gal.id, 260);
-      state.reachGalaxies.push({ id: gal.id, obj: gObj });
-      gObj.position.copy(pos);
-      contentGroup.add(gObj);
-      state.rotators.push({ obj: gObj, speed: 0.0016 });
-      state.interactives.push({ id: gal.id, kind: "galaxy", name: gal.name, pos, color: gal.color, priority: gal.generated ? 2 : 3, isCapital: !gal.generated, data: gal, obj: gObj });
-    });
-
-    // Lattice links
-    const linkMat = new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.16 });
-    D.galaxies.forEach(gal => (gal.links || []).forEach(lid => {
-      if (gal.id < lid && D.map3d.galaxies[lid]) contentGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([galPos(gal.id), galPos(lid)]), linkMat));
-    }));
-
-    // Territory volumes: per galaxy, split wedges by owner share
-    const perGalaxy = {};
-    D.galaxies.forEach(gal => {
-      const info = galaxyOwnerInfo(gal.id);
-      const grp = new THREE.Group();
-      grp.position.copy(galPos(gal.id));
-      const R = galRadius(gal.id) * 1.34;
-      let a0 = -Math.PI / 2;
-      info.shares.forEach(([owner, w], k) => {
-        const len = Math.PI * 2 * w;
-        const col = new THREE.Color(ownerColor(owner));
-        const scale = 1 + k * 0.035;
-        const geo = info.shares.length === 1
-          ? new THREE.SphereGeometry(R, 20, 14)
-          : new THREE.SphereGeometry(R * scale, Math.max(6, Math.round(28 * w)), 12, a0, len);
-        const shell = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide }));
-        const wire = new THREE.Mesh(geo.clone(), new THREE.MeshBasicMaterial({ color: col, wireframe: true, transparent: true, opacity: 0.16, depthWrite: false }));
-        shell.userData.owner = owner; wire.userData.owner = owner; wire.userData.wire = true;
-        grp.add(shell, wire);
-        a0 += len;
-      });
-      grp.rotation.x = 0.35;
-      contentGroup.add(grp);
-      perGalaxy[gal.id] = grp;
-      state.territoryMeshes.push({ gid: gal.id, group: grp, owners: info.shares.map(s => s[0]) });
-    });
-
-    // Solid border rings: crisp owner-colored rim around every galaxy; split arcs for shared galaxies
-    D.galaxies.forEach(gal => {
-      const info = galaxyOwnerInfo(gal.id);
-      const grp = new THREE.Group();
-      const R = galRadius(gal.id) * 1.2;
-      const back = new THREE.Mesh(new THREE.TorusGeometry(R, 1.9, 6, 64), new THREE.MeshBasicMaterial({ color: 0x01030a, transparent: true, opacity: 0.9 }));
-      back.rotation.x = Math.PI / 2;
-      back.userData.owner = null; back.userData.back = true;
-      grp.add(back);
-      const shared = info.shares.length > 1;
-      // Political fill: owner-colored plate under the galaxy so ownership reads at a glance
-      const plateR = galRadius(gal.id) * 1.12;
-      let p0 = 0;
-      info.shares.forEach(([owner, w]) => {
-        const len = Math.PI * 2 * w;
-        const plate = new THREE.Mesh(new THREE.CircleGeometry(plateR, Math.max(10, Math.round(48 * w)), p0, shared ? len : Math.PI * 2),
-          new THREE.MeshBasicMaterial({ color: new THREE.Color(ownerColor(owner)), transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide }));
-        plate.renderOrder = 3;
-        plate.rotation.x = 0;
-        plate.position.y = -galRadius(gal.id) * 0.55;
-        plate.userData.owner = owner; plate.userData.plate = true;
-        grp.add(plate);
-        p0 += len;
-      });
-      let a0 = 0;
-      info.shares.forEach(([owner, w]) => {
-        const len = Math.PI * 2 * w;
-        const col = new THREE.Color(ownerColor(owner));
-        if (owner === "contested") {
-          const stripes = 8;
-          for (let k = 0; k < stripes; k++) {
-            const sl = len / stripes;
-            const arc = new THREE.Mesh(new THREE.TorusGeometry(R, 1.15, 6, 6, sl * 0.9), new THREE.MeshBasicMaterial({ color: k % 2 ? 0xf8fafc : 0x334155 }));
-            arc.rotation.x = Math.PI / 2; arc.rotation.z = a0 + k * sl;
-            arc.userData.owner = owner; arc.userData.border = true;
-            grp.add(arc);
-          }
-        } else {
-          const arcLen = shared ? Math.max(0.05, len - 0.05) : Math.PI * 2;
-          const arc = new THREE.Mesh(new THREE.TorusGeometry(R, 1.15, 6, Math.max(8, Math.round(72 * w)), arcLen), new THREE.MeshBasicMaterial({ color: col }));
-          arc.rotation.x = Math.PI / 2; arc.rotation.z = a0;
-          arc.userData.owner = owner; arc.userData.border = true;
-          grp.add(arc);
-          // glow halo
-          const halo = new THREE.Mesh(new THREE.TorusGeometry(R, 2.6, 6, Math.max(8, Math.round(72 * w)), arcLen), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
-          halo.rotation.x = Math.PI / 2; halo.rotation.z = a0;
-          halo.userData.owner = owner; halo.userData.halo = true;
-          grp.add(halo);
-        }
-        a0 += len;
-      });
-      if (shared) {
-        let b0 = 0;
-        info.shares.forEach(([owner, w]) => {
-          const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, R), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 }));
-          const ang = b0;
-          spoke.position.set(Math.cos(ang) * R / 2, 0, -Math.sin(ang) * R / 2);
-          spoke.rotation.y = ang + Math.PI / 2;
-          spoke.userData.owner = owner; spoke.userData.spoke = true;
-          grp.add(spoke);
-          b0 += Math.PI * 2 * w;
-        });
-      }
-      const host = state.reachGalaxies.find(x => x.id === gal.id);
-      if (host) host.obj.add(grp); else { grp.position.copy(galPos(gal.id)); contentGroup.add(grp); }
-      state.borderGroups.push({ gid: gal.id, group: grp, owners: info.shares.map(x => x[0]) });
-    });
-    applyPoliticalTint();
-
-    // Corridors per power (MST over its galaxies), plus Kessari enclave markers
-    D.map3d.powerTerritories.forEach(pt => {
-      const col = new THREE.Color(pt.color);
-      const ids = pt.galaxies.filter(g => D.map3d.galaxies[g]);
-      mstEdges(ids).forEach(([a, b]) => {
-        const p1 = galPos(a), p2 = galPos(b);
-        const mid = p1.clone().lerp(p2, 0.5);
-        mid.y += 5 + p1.distanceTo(p2) * 0.06;
-        const curve = new THREE.QuadraticBezierCurve3(p1, mid, p2);
-        const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 28, 0.55, 6, false), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.55, depthWrite: false }));
-        const glow = new THREE.Mesh(new THREE.TubeGeometry(curve, 28, 1.25, 6, false), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.13, depthWrite: false, blending: THREE.AdditiveBlending }));
-        contentGroup.add(tube, glow);
-        state.corridors.push({ powerId: pt.id, mesh: tube }, { powerId: pt.id, mesh: glow });
-      });
-      (pt.enclaves || []).forEach(gid => {
-        if (!D.map3d.galaxies[gid]) return;
-        const r = galRadius(gid) * 1.55;
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.5, 8, 48), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9 }));
-        ring.position.copy(galPos(gid));
-        ring.rotation.x = Math.PI / 2.3;
-        contentGroup.add(ring);
-        state.enclaveMarkers.push({ powerId: pt.id, mesh: ring });
-        state.rotators.push({ obj: ring, speed: 0.004 });
-      });
-    });
-
-    // Hazards
-    D.map3d.hazards.forEach(hz => {
-      if (!D.map3d.galaxies[hz.galaxy]) return;
-      const pos = galPos(hz.galaxy).clone().add(new THREE.Vector3(...hz.offset));
-      const hGrp = new THREE.Group();
-      hGrp.position.copy(pos);
-      const col = new THREE.Color(hz.color);
-      if (hz.kind === "gate") {
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(2.3, 0.25, 10, 28), new THREE.MeshBasicMaterial({ color: col }));
-        hGrp.add(ring); state.rotators.push({ obj: ring, speed: 0.015 });
-      } else if (hz.kind === "vortex") {
-        const disc = new THREE.Mesh(new THREE.RingGeometry(0.8, 2.8, 24), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, transparent: true, opacity: 0.7 }));
-        disc.rotation.x = Math.PI / 2.6; hGrp.add(disc); state.rotators.push({ obj: disc, speed: 0.025 });
-      } else {
-        const oct = new THREE.Mesh(new THREE.OctahedronGeometry(1.7, 0), new THREE.MeshBasicMaterial({ color: col, wireframe: true }));
-        hGrp.add(oct); state.rotators.push({ obj: oct, speed: 0.012 });
-      }
-      contentGroup.add(hGrp);
-      state.interactives.push({ id: hz.id, kind: "hazard", name: hz.name, pos, color: hz.color, priority: 4, isHazard: true, data: hz, obj: hGrp });
-    });
-    applyTerritoryHighlight();
-  }
-
   function powerOwns(pt, gid) {
     return pt.galaxies.includes(gid) || (pt.extra || []).includes(gid);
   }
 
-  function applyPoliticalTint() {
-    state.reachGalaxies.forEach(({ id, obj }) => {
-      const info = galaxyOwnerInfo(id);
-      const pts = obj.children.find(c => c.isPoints);
-      if (!pts) return;
-      const attr = pts.geometry.getAttribute("color");
-      if (!pts.userData.natural) pts.userData.natural = attr.array.slice();
-      const pos = pts.geometry.getAttribute("position");
-      const nat = pts.userData.natural;
-      const cols = info.shares.map(([o]) => new THREE.Color(ownerColor(o)));
-      for (let i = 0; i < attr.count; i++) {
-        if (!state.political) { attr.array[i * 3] = nat[i * 3]; attr.array[i * 3 + 1] = nat[i * 3 + 1]; attr.array[i * 3 + 2] = nat[i * 3 + 2]; continue; }
-        let ang = Math.atan2(pos.getZ(i), pos.getX(i));
-        if (ang < 0) ang += Math.PI * 2;
-        let acc = 0, idx = 0;
-        for (let k = 0; k < info.shares.length; k++) { acc += info.shares[k][1] * Math.PI * 2; if (ang <= acc) { idx = k; break; } idx = k; }
-        const c = cols[idx];
-        const lum = Math.min(1.15, (nat[i * 3] + nat[i * 3 + 1] + nat[i * 3 + 2]) / 1.6 + 0.62);
-        attr.array[i * 3] = c.r * lum; attr.array[i * 3 + 1] = c.g * lum; attr.array[i * 3 + 2] = c.b * lum;
+  // ---------- Level 0: Known Reach (20 Galaxies + 3 Hazards) ----------
+  function buildReachScene() {
+    disposeGroup(contentGroup);
+    state.interactives = [];
+    state.orbiters = [];
+    state.rotators = [];
+    state.reachSprites = [];
+    state.borderGroups = [];
+    state.corridors = [];
+    state.enclaveMarkers = [];
+
+    // 1. Galaxies: real WebP space-art sprite + subtle 3D dust + crisp owner border rings
+    D.galaxies.forEach(gal => {
+      const meta = galMeta(gal.id);
+      const pos = galPos(gal.id);
+      const R = galRadius(gal.id);
+      const info = galaxyOwnerInfo(gal.id);
+      const gRoot = new THREE.Group();
+      gRoot.position.copy(pos);
+
+      // Camera-facing space-art sprite (additive blending makes pitch-black edges invisible)
+      const artTex = getArtTexture(gal.id);
+      const sprMat = new THREE.SpriteMaterial({
+        map: artTex || glowTex,
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.96,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+      const sprite = new THREE.Sprite(sprMat);
+      sprite.scale.set(R * 2.35, R * 2.35, 1);
+      gRoot.add(sprite);
+
+      // Subtle accent dust ring for 3D parallax
+      const dust = buildDustRing(meta, gal.id, 85, 0.95);
+      dust.rotation.set(0.22, 0, 0.08);
+      gRoot.add(dust);
+      state.rotators.push({ obj: dust, speed: 0.0014 });
+
+      contentGroup.add(gRoot);
+      state.reachSprites.push({ id: gal.id, sprite, dust, owners: info.shares.map(s => s[0]) });
+
+      // Solid high-contrast owner border ring & political sector disc
+      const bGrp = new THREE.Group();
+      bGrp.position.copy(pos);
+      const ringR = R * 1.24;
+      const shared = info.shares.length > 1;
+
+      // Dark backing ring for high contrast
+      const back = new THREE.Mesh(
+        new THREE.TorusGeometry(ringR, 1.45, 8, 56),
+        new THREE.MeshBasicMaterial({ color: 0x02050d, transparent: true, opacity: 0.88 })
+      );
+      back.rotation.x = Math.PI / 2;
+      back.userData = { back: true };
+      bGrp.add(back);
+
+      let a0 = 0;
+      info.shares.forEach(([owner, w]) => {
+        const len = Math.PI * 2 * w;
+        const col = new THREE.Color(ownerColor(owner));
+
+        // Translucent owner-tinted sector plate (visible in Political mode)
+        const plate = new THREE.Mesh(
+          new THREE.CircleGeometry(ringR * 0.95, Math.max(10, Math.round(44 * w)), a0, shared ? len : Math.PI * 2),
+          new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.24, depthWrite: false, side: THREE.DoubleSide })
+        );
+        plate.rotation.x = -Math.PI / 2;
+        plate.position.y = -0.35;
+        plate.userData = { owner, plate: true };
+        bGrp.add(plate);
+
+        if (owner === "contested") {
+          const stripes = 8;
+          for (let k = 0; k < stripes; k++) {
+            const sl = len / stripes;
+            const arc = new THREE.Mesh(
+              new THREE.TorusGeometry(ringR, 0.9, 8, 6, sl * 0.88),
+              new THREE.MeshBasicMaterial({ color: k % 2 ? 0xf8fafc : 0x334155, transparent: true, opacity: 1 })
+            );
+            arc.rotation.x = Math.PI / 2;
+            arc.rotation.z = a0 + k * sl;
+            arc.userData = { owner, border: true };
+            bGrp.add(arc);
+          }
+        } else {
+          const arcLen = shared ? Math.max(0.06, len - 0.06) : Math.PI * 2;
+          const arc = new THREE.Mesh(
+            new THREE.TorusGeometry(ringR, 0.9, 8, Math.max(10, Math.round(64 * w)), arcLen),
+            new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 1 })
+          );
+          arc.rotation.x = Math.PI / 2;
+          arc.rotation.z = a0;
+          arc.userData = { owner, border: true };
+          bGrp.add(arc);
+
+          const halo = new THREE.Mesh(
+            new THREE.TorusGeometry(ringR, 2.1, 6, Math.max(10, Math.round(48 * w)), arcLen),
+            new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.32, depthWrite: false, blending: THREE.AdditiveBlending })
+          );
+          halo.rotation.x = Math.PI / 2;
+          halo.rotation.z = a0;
+          halo.userData = { owner, halo: true };
+          bGrp.add(halo);
+        }
+        a0 += len;
+      });
+
+      // Crisp white divider spokes between owners in shared galaxies
+      if (shared) {
+        let b0 = 0;
+        info.shares.forEach(([owner, w]) => {
+          const spoke = new THREE.Mesh(
+            new THREE.BoxGeometry(0.55, 0.55, ringR),
+            new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 })
+          );
+          spoke.position.set(Math.cos(b0) * ringR * 0.5, 0, -Math.sin(b0) * ringR * 0.5);
+          spoke.rotation.y = b0 + Math.PI / 2;
+          spoke.userData = { owner, spoke: true };
+          bGrp.add(spoke);
+          b0 += Math.PI * 2 * w;
+        });
       }
-      attr.needsUpdate = true;
-      const wantBlend = state.political ? THREE.NormalBlending : THREE.AdditiveBlending;
-      if (pts.material.blending !== wantBlend) { pts.material.blending = wantBlend; pts.material.needsUpdate = true; }
-      pts.material.opacity = state.political ? 1 : 0.92;
-      const sprite = obj.children.find(c => c.isSprite);
-      if (sprite) {
-        if (!sprite.userData.natural) sprite.userData.natural = sprite.material.color.clone();
-        if (state.political) sprite.material.color.copy(cols[0]).lerp(new THREE.Color(0xffffff), 0.12);
-        else sprite.material.color.copy(sprite.userData.natural);
-      }
+
+      contentGroup.add(bGrp);
+      state.borderGroups.push({ gid: gal.id, group: bGrp, owners: info.shares.map(x => x[0]) });
+
+      state.interactives.push({
+        id: gal.id, kind: "galaxy", name: gal.name, pos, color: ownerColor(info.shares[0][0]),
+        priority: gal.generated ? 3 : 4, isCapital: !gal.generated, data: gal, obj: gRoot
+      });
     });
+
+    // 2. Lattice Jump Links
+    const linkMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.15 });
+    D.galaxies.forEach(gal => (gal.links || []).forEach(lid => {
+      if (gal.id < lid && D.map3d.galaxies[lid]) {
+        contentGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([galPos(gal.id), galPos(lid)]), linkMat));
+      }
+    }));
+
+    // 3. Power Corridors (MST) & Enclave Markers
+    D.map3d.powerTerritories.forEach(pt => {
+      const col = new THREE.Color(ownerColor(pt.id));
+      const ids = pt.galaxies.filter(g => D.map3d.galaxies[g]);
+      mstEdges(ids).forEach(([a, b]) => {
+        const p1 = galPos(a), p2 = galPos(b);
+        const mid = p1.clone().lerp(p2, 0.5);
+        mid.y += 8 + p1.distanceTo(p2) * 0.05;
+        const curve = new THREE.QuadraticBezierCurve3(p1, mid, p2);
+        const tube = new THREE.Mesh(
+          new THREE.TubeGeometry(curve, 24, 0.65, 6, false),
+          new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.5, depthWrite: false })
+        );
+        contentGroup.add(tube);
+        state.corridors.push({ powerId: pt.id, mesh: tube });
+      });
+      (pt.enclaves || []).forEach(gid => {
+        if (!D.map3d.galaxies[gid]) return;
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(galRadius(gid) * 1.42, 0.42, 8, 40),
+          new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.65 })
+        );
+        ring.position.copy(galPos(gid));
+        ring.rotation.x = Math.PI / 2;
+        contentGroup.add(ring);
+        state.enclaveMarkers.push({ powerId: pt.id, mesh: ring });
+      });
+    });
+
+    // 4. Hazards with real WebP sprites
+    (D.map3d.hazards || []).forEach(hz => {
+      const pos = new THREE.Vector3(...hz.pos);
+      const hGrp = new THREE.Group();
+      hGrp.position.copy(pos);
+      const col = new THREE.Color(hz.color || "#ff3dbe");
+      const artTex = getArtTexture(hz.id);
+      const spr = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: artTex || glowTex, color: 0xffffff, transparent: true, opacity: 0.92, depthWrite: false, blending: THREE.AdditiveBlending
+      }));
+      spr.scale.set(17, 17, 1);
+      hGrp.add(spr);
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(8.5, 0.45, 8, 36),
+        new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.75 })
+      );
+      ring.rotation.x = Math.PI / 2;
+      hGrp.add(ring);
+      contentGroup.add(hGrp);
+      // Priority 2 so hazards never knock out galaxy labels (priority 3-4)
+      state.interactives.push({ id: hz.id, kind: "hazard", name: hz.name, pos, color: hz.color, priority: 2, isHazard: true, data: hz, obj: hGrp });
+    });
+
+    applyReachStyle();
   }
 
-  function applyTerritoryHighlight() {
+  function applyReachStyle() {
     const fid = state.focusedPowerId;
-    state.territoryMeshes.forEach(({ group }) => {
+    const pol = state.political;
+
+    state.reachSprites.forEach(({ id, sprite, dust, owners }) => {
+      const mine = !fid || owners.includes(fid);
+      if (pol) {
+        const domCol = new THREE.Color(ownerColor(owners[0]));
+        sprite.material.color.copy(domCol).lerp(new THREE.Color(0xffffff), 0.48);
+        sprite.material.opacity = mine ? 0.96 : 0.16;
+        dust.material.opacity = mine ? 0.65 : 0.08;
+      } else {
+        sprite.material.color.setHex(0xffffff);
+        sprite.material.opacity = mine ? 1.0 : 0.18;
+        dust.material.opacity = mine ? 0.78 : 0.1;
+      }
+    });
+
+    state.borderGroups.forEach(({ group, owners }) => {
       group.visible = state.showTerritories;
+      const anyMine = !fid || owners.includes(fid);
       group.children.forEach(o => {
-        const mine = !fid || o.userData.owner === fid;
-        const base = o.userData.wire ? 0.16 : 0.1;
-        o.material.opacity = !fid ? base : mine ? (o.userData.wire ? 0.3 : 0.2) : 0.01;
+        const mine = !fid || o.userData.owner === fid || (o.userData.back && anyMine);
+        if (o.userData.plate) {
+          o.visible = pol;
+          o.material.opacity = !fid ? 0.24 : mine ? 0.42 : 0.02;
+        } else if (o.userData.halo) {
+          o.material.opacity = !fid ? (pol ? 0.34 : 0.18) : mine ? 0.65 : 0.02;
+        } else if (o.userData.back) {
+          o.material.opacity = !fid ? 0.88 : mine ? 0.9 : 0.12;
+        } else {
+          o.material.opacity = !fid ? 1.0 : mine ? 1.0 : 0.07;
+        }
       });
     });
-    state.borderGroups.forEach(({ group }) => {
-      group.visible = state.showTerritories;
-      group.children.forEach(o => {
-        const mine = !fid || o.userData.owner === fid || (o.userData.back && group.children.some(c => c.userData.owner === fid));
-        if (o.userData.plate) { o.visible = state.political; o.material.opacity = !fid ? 0.55 : mine ? 0.75 : 0.04; }
-        else if (o.userData.halo) o.material.opacity = !fid ? 0.5 : mine ? 0.75 : 0.03;
-        else if (o.userData.back) o.material.opacity = !fid ? 0.9 : mine ? 0.9 : 0.15;
-        else if (o.material.transparent) o.material.opacity = !fid ? 0.85 : mine ? 1 : 0.08;
-        else { o.material.transparent = true; o.material.opacity = !fid ? 1 : mine ? 1 : 0.08; }
-      });
-    });
+
     state.corridors.forEach(({ powerId, mesh }) => {
       mesh.visible = state.showTerritories;
-      const glow = mesh.geometry.parameters.radius > 1;
-      mesh.material.opacity = !fid ? (glow ? 0.13 : 0.5) : powerId === fid ? (glow ? 0.32 : 0.95) : 0.03;
+      mesh.material.opacity = !fid ? 0.42 : powerId === fid ? 0.92 : 0.03;
     });
+
     state.enclaveMarkers.forEach(({ powerId, mesh }) => {
-      mesh.visible = state.showTerritories && (!fid || fid === powerId || fid === "kessari");
-      mesh.material.opacity = fid === powerId ? 1 : 0.45;
+      mesh.visible = state.showTerritories && (!fid || fid === powerId);
+      mesh.material.opacity = fid === powerId ? 0.95 : 0.45;
     });
   }
 
   // ---------- Level 1: Galaxy -> Regions ----------
   function buildGalaxyScene(gal) {
-    clearGroup(contentGroup);
-    state.interactives = []; state.orbiters = []; state.rotators = [];
-    const meta = D.map3d.galaxies[gal.id] || { shape: "spiral", radius: 34 };
-    const backdrop = buildParticleGalaxy({ ...meta, radius: 52, tilt: [0, 0] }, gal.id + ":bg", 1100);
-    if (state.political) tintBackdropByRegions(backdrop, gal);
-    backdrop.scale.set(1, 0.32, 1);
-    contentGroup.add(backdrop);
-    state.rotators.push({ obj: backdrop, speed: 0.0008 });
+    disposeGroup(contentGroup);
+    state.interactives = [];
+    state.orbiters = [];
+    state.rotators = [];
+
+    const meta = galMeta(gal.id);
+    const artTex = getArtTexture(gal.id);
+    if (artTex) {
+      const plane = new THREE.Mesh(
+        new THREE.PlaneGeometry(118, 118),
+        new THREE.MeshBasicMaterial({ map: artTex, transparent: true, opacity: state.political ? 0.42 : 0.82, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })
+      );
+      plane.rotation.x = -Math.PI / 2;
+      plane.position.y = -2.2;
+      contentGroup.add(plane);
+      state.rotators.push({ obj: plane, speed: 0.0005 });
+    }
+    const dust = buildDustRing({ ...meta, radius: 52 }, gal.id + ":bg", 650, 1);
+    contentGroup.add(dust);
+    state.rotators.push({ obj: dust, speed: 0.0008 });
 
     const regions = getRegionsForGalaxy(gal);
     const ico = new THREE.IcosahedronGeometry(1, 1);
-    const zones = new THREE.InstancedMesh(ico, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.42, depthWrite: false }), regions.length);
-    const wires = new THREE.InstancedMesh(ico, new THREE.MeshBasicMaterial({ wireframe: true, transparent: true, opacity: 0.35 }), regions.length);
-    // Bold owner-colored border ring around every region zone
-    const ringGeo = new THREE.TorusGeometry(1.08, 0.3, 6, 40);
+    const zones = new THREE.InstancedMesh(ico, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.46, depthWrite: false }), regions.length);
+    const wires = new THREE.InstancedMesh(ico, new THREE.MeshBasicMaterial({ wireframe: true, transparent: true, opacity: 0.36 }), regions.length);
+    const ringGeo = new THREE.TorusGeometry(1.12, 0.22, 8, 36);
     ringGeo.rotateX(Math.PI / 2);
     const rings = new THREE.InstancedMesh(ringGeo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 1 }), regions.length);
-    const darkGeo = new THREE.TorusGeometry(1.08, 0.44, 6, 40);
+    const darkGeo = new THREE.TorusGeometry(1.12, 0.34, 8, 36);
     darkGeo.rotateX(Math.PI / 2);
-    const darkRings = new THREE.InstancedMesh(darkGeo, new THREE.MeshBasicMaterial({ color: 0x01030a, transparent: true, opacity: 0.85 }), regions.length);
+    const darkRings = new THREE.InstancedMesh(darkGeo, new THREE.MeshBasicMaterial({ color: 0x02050d, transparent: true, opacity: 0.88 }), regions.length);
+
     const m = new THREE.Matrix4();
     regions.forEach((rg, i) => {
       const pos = new THREE.Vector3(...rg._pos);
-      const s = rg.canon ? 4.6 : 3.3;
-      m.makeScale(s, s * 0.7, s).setPosition(pos);
+      const s = rg.canon ? 4.8 : 3.4;
+      m.makeScale(s, s * 0.65, s).setPosition(pos);
       zones.setMatrixAt(i, m);
       wires.setMatrixAt(i, m);
       const col = new THREE.Color(rg.color);
-      zones.setColorAt(i, col); wires.setColorAt(i, col);
-      const rs = s * 1.02;
-      m.makeScale(rs, rs, rs).setPosition(pos);
-      rings.setMatrixAt(i, m); darkRings.setMatrixAt(i, m);
+      zones.setColorAt(i, col);
+      wires.setColorAt(i, col);
+      m.makeScale(s * 1.05, s * 1.05, s * 1.05).setPosition(pos);
+      rings.setMatrixAt(i, m);
+      darkRings.setMatrixAt(i, m);
       rings.setColorAt(i, col);
-      state.interactives.push({ id: rg.id, kind: "region", name: rg.name, pos, color: rg.color, priority: rg.canon ? 4 : 1, isCapital: rg.canon && i === 0, data: rg });
+      state.interactives.push({
+        id: rg.id, kind: "region", name: rg.name, pos, color: rg.color,
+        priority: rg.canon ? 4 : 1, isCapital: rg.canon && i === 0, data: rg
+      });
     });
-    darkRings.renderOrder = 1; rings.renderOrder = 2;
+    darkRings.renderOrder = 1;
+    rings.renderOrder = 2;
     contentGroup.add(zones, wires, darkRings, rings);
-    state.regionZoneMeshes = { zones, wires, rings, darkRings, regions };
-    state.rotators.push({ obj: wires, speed: 0.0015 });
   }
 
-  // Political mode: tint galaxy backdrop particles by the owner of the nearest region
-  function tintBackdropByRegions(backdrop, gal) {
-    const regions = getRegionsForGalaxy(gal);
-    const pts = backdrop.children.find(c => c.isPoints);
-    if (!pts) return;
-    const attr = pts.geometry.getAttribute("color");
-    const pos = pts.geometry.getAttribute("position");
-    const cols = regions.map(r => new THREE.Color(ownerColor(r.owner)));
-    for (let i = 0; i < attr.count; i++) {
-      const x = pos.getX(i), z = pos.getZ(i);
-      let best = 0, bd = Infinity;
-      regions.forEach((r, k) => { const dx = r._pos[0] - x, dz = r._pos[2] - z; const dd = dx * dx + dz * dz; if (dd < bd) { bd = dd; best = k; } });
-      const lum = Math.min(1.1, (attr.array[i * 3] + attr.array[i * 3 + 1] + attr.array[i * 3 + 2]) / 1.8 + 0.5);
-      const c = cols[best];
-      attr.array[i * 3] = c.r * lum; attr.array[i * 3 + 1] = c.g * lum; attr.array[i * 3 + 2] = c.b * lum;
-    }
-    attr.needsUpdate = true;
-  }
-
-  // ---------- Level 2: Region -> Systems ----------
+  // ---------- Level 2: Region -> Star Systems ----------
   function buildRegionScene(reg, gal) {
-    clearGroup(contentGroup);
-    state.interactives = []; state.orbiters = []; state.rotators = [];
+    disposeGroup(contentGroup);
+    state.interactives = [];
+    state.orbiters = [];
+    state.rotators = [];
     const systems = getSystemsForRegion(reg, gal);
-    const geo = new THREE.SphereGeometry(1, 10, 10);
-    const stars = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial(), systems.length);
-    const haloPos = [], haloCol = [];
+    const sph = new THREE.SphereGeometry(1, 12, 10);
+    const stars = new THREE.InstancedMesh(sph, new THREE.MeshBasicMaterial(), systems.length);
     const m = new THREE.Matrix4();
+    const hPos = new Float32Array(systems.length * 3);
+    const hCol = new Float32Array(systems.length * 3);
+    const rng = mulberry32(hashSeed("scol:" + reg.id));
+    const starPal = [0xfff2cc, 0x99e6ff, 0xffcc88, 0xffffff, 0xff99aa];
+
     systems.forEach((sy, i) => {
       const pos = new THREE.Vector3(...sy._pos);
-      const s = sy.canon ? 2.6 : 1.65;
+      const s = sy.canon ? 1.9 : 1.05;
       m.makeScale(s, s, s).setPosition(pos);
       stars.setMatrixAt(i, m);
-      const col = new THREE.Color(sy.color);
-      stars.setColorAt(i, col);
-      haloPos.push(pos.x, pos.y, pos.z); haloCol.push(col.r, col.g, col.b);
-      state.interactives.push({ id: sy.id, kind: "system", name: sy.name, pos, color: sy.color, priority: sy.canon ? 4 : 1, isCapital: sy.canon && i === 0, data: sy });
+      const c = new THREE.Color(sy.canon ? reg.color : pick(rng, starPal));
+      stars.setColorAt(i, c);
+      hPos[i * 3] = pos.x; hPos[i * 3 + 1] = pos.y; hPos[i * 3 + 2] = pos.z;
+      hCol[i * 3] = c.r; hCol[i * 3 + 1] = c.g; hCol[i * 3 + 2] = c.b;
+      state.interactives.push({
+        id: sy.id, kind: "system", name: sy.name, pos, color: sy.color,
+        priority: sy.canon ? 4 : 1, isCapital: sy.canon && i === 0, data: sy
+      });
     });
     const hg = new THREE.BufferGeometry();
-    hg.setAttribute("position", new THREE.Float32BufferAttribute(haloPos, 3));
-    hg.setAttribute("color", new THREE.Float32BufferAttribute(haloCol, 3));
-    const halos = new THREE.Points(hg, new THREE.PointsMaterial({ size: 8.5, map: glowTex, vertexColors: true, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending }));
+    hg.setAttribute("position", new THREE.BufferAttribute(hPos, 3));
+    hg.setAttribute("color", new THREE.BufferAttribute(hCol, 3));
+    const halos = new THREE.Points(hg, new THREE.PointsMaterial({
+      size: 9.5, map: glowTex, vertexColors: true, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending
+    }));
     contentGroup.add(stars, halos);
   }
 
-  // ---------- Level 3: System -> Planets ----------
-  function buildSystemScene(sys) {
-    clearGroup(contentGroup);
-    state.interactives = []; state.orbiters = []; state.rotators = [];
-    const starMesh = new THREE.Mesh(new THREE.SphereGeometry(4.2, 24, 24), new THREE.MeshBasicMaterial({ color: 0xfff0c2 }));
-    const starGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffb84d, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
-    starGlow.scale.set(22, 22, 1);
+  // ---------- Level 3: Star System -> Planets ----------
+  function buildSystemScene(sys, reg) {
+    disposeGroup(contentGroup);
+    state.interactives = [];
+    state.orbiters = [];
+    state.rotators = [];
+    const starMesh = new THREE.Mesh(new THREE.SphereGeometry(5.2, 24, 18), new THREE.MeshBasicMaterial({ color: 0xfff3cc }));
+    const starGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffb84d, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false }));
+    starGlow.scale.set(28, 28, 1);
     contentGroup.add(starMesh, starGlow);
 
-    const planets = getPlanetsForSystem(sys);
+    const planets = getPlanetsForSystem(sys, reg);
+    const rng = mulberry32(hashSeed("sys3d:" + sys.id));
+    const typeCols = { Core: 0xffd859, Trade: 0x00f0ff, Military: 0xff5733, Resource: 0x38f59f, Frontier: 0xa855f7, Black: 0xff2a9d, Abandoned: 0x94a3b8 };
+
     planets.forEach((pl, i) => {
-      const orbitR = 9 + i * 4.6;
-      const phase = i * 1.37 + 0.5;
-      const orbitLine = new THREE.Mesh(new THREE.RingGeometry(orbitR - 0.06, orbitR + 0.06, 72), new THREE.MeshBasicMaterial({ color: 0x00f0ff, side: THREE.DoubleSide, transparent: true, opacity: 0.18 }));
-      orbitLine.rotation.x = Math.PI / 2;
-      contentGroup.add(orbitLine);
-      const pCol = new THREE.Color(pl.canon ? (pl.type === "Black" ? "#ff2a9d" : pl.type === "Core" ? "#00f0ff" : "#ffd27d") : ownerColor(pl.owner));
+      const orbitR = 13 + i * 7.2;
+      const ringPts = [];
+      for (let k = 0; k <= 64; k++) { const a = (k / 64) * Math.PI * 2; ringPts.push(new THREE.Vector3(Math.cos(a) * orbitR, 0, Math.sin(a) * orbitR)); }
+      contentGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ringPts), new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: pl.canon ? 0.34 : 0.15 })));
+
+      const ang = i * 1.45 + rng() * 0.9;
+      const pos = new THREE.Vector3(Math.cos(ang) * orbitR, 0, Math.sin(ang) * orbitR);
       const pGrp = new THREE.Group();
-      if (pl.kind === "ring" || pl.isRing) {
-        const torus = new THREE.Mesh(new THREE.TorusGeometry(1.7, 0.28, 10, 28), new THREE.MeshStandardMaterial({ color: pCol, emissive: pCol, emissiveIntensity: 0.45, metalness: 0.7, roughness: 0.25 }));
-        torus.rotation.x = Math.PI / 2.6;
-        pGrp.add(torus);
-      } else if (pl.kind === "station") {
-        pGrp.add(new THREE.Mesh(new THREE.OctahedronGeometry(1.1, 0), new THREE.MeshStandardMaterial({ color: pCol, emissive: pCol, emissiveIntensity: 0.4, metalness: 0.8, roughness: 0.3 })));
-      } else {
-        const s = pl.kind === "moon" ? 0.8 : pl.canon ? 2.0 : 1.35;
-        pGrp.add(new THREE.Mesh(new THREE.SphereGeometry(s, 20, 20), new THREE.MeshStandardMaterial({ color: pCol, emissive: pCol, emissiveIntensity: 0.22, roughness: 0.55 })));
-      }
-      const pos = new THREE.Vector3(Math.cos(phase) * orbitR, 0, Math.sin(phase) * orbitR);
       pGrp.position.copy(pos);
+      const pCol = new THREE.Color(typeCols[pl.type] || 0x7dd3fc);
+      const isRing = /ring|station|dyson|array|gate/i.test((pl.kind || "") + " " + pl.name);
+      if (isRing) {
+        pGrp.add(new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.34, 12, 32), new THREE.MeshStandardMaterial({ color: pCol, emissive: pCol, emissiveIntensity: 0.5, metalness: 0.7, roughness: 0.25 })));
+      } else {
+        const rad = pl.canon ? 2.4 : 1.4 + rng() * 0.7;
+        pGrp.add(new THREE.Mesh(new THREE.SphereGeometry(rad, 20, 16), new THREE.MeshStandardMaterial({ color: pCol, emissive: pCol, emissiveIntensity: 0.32, roughness: 0.45, metalness: 0.25 })));
+        if (pl.type === "Core" || rng() < 0.3) {
+          const halo = new THREE.Mesh(new THREE.RingGeometry(rad * 1.35, rad * 1.75, 32), new THREE.MeshBasicMaterial({ color: pCol, transparent: true, opacity: 0.5, side: THREE.DoubleSide }));
+          halo.rotation.x = Math.PI / 2.4;
+          pGrp.add(halo);
+        }
+      }
       contentGroup.add(pGrp);
-      const item = { id: pl.id, kind: "planet", name: pl.name, pos, color: "#" + pCol.getHexString(), priority: pl.canon ? 5 : 1, isCapital: pl.type === "Core", data: pl, obj: pGrp };
+      const item = { id: pl.id, kind: "planet", name: pl.name, pos, color: "#" + pCol.getHexString(), priority: pl.canon ? 5 : 2, isCapital: pl.type === "Core", data: pl, obj: pGrp };
       state.interactives.push(item);
-      state.orbiters.push({ item, mesh: pGrp, radius: orbitR, speed: 0.0022 / (1 + i * 0.3), phase });
+      state.orbiters.push({ obj: pGrp, item, r: orbitR, angle: ang, speed: 0.0022 / (1 + i * 0.35) });
     });
   }
 
   // ---------- Level 4: Planet -> Sectors ----------
   function buildPlanetScene(pl) {
-    clearGroup(contentGroup);
-    state.interactives = []; state.orbiters = []; state.rotators = [];
-    const isRing = pl.kind === "ring" || pl.isRing || /Ring|Concordia|Array|Nexus/i.test(pl.name);
-    const pCol = new THREE.Color(ownerColor(pl.owner) || "#38f59f");
+    disposeGroup(contentGroup);
+    state.interactives = [];
+    state.orbiters = [];
+    state.rotators = [];
+    const pCol = new THREE.Color(ownerColor(pl.owner));
+    const isRing = /ring|station|dyson|array|gate/i.test((pl.kind || "") + " " + pl.name);
     const globe = new THREE.Group();
     if (isRing) {
-      globe.add(new THREE.Mesh(new THREE.TorusGeometry(13, 1.6, 18, 64), new THREE.MeshStandardMaterial({ color: 0x0c1a36, emissive: pCol, emissiveIntensity: 0.28, metalness: 0.7, roughness: 0.25 })));
+      globe.add(new THREE.Mesh(new THREE.TorusGeometry(13, 1.6, 18, 64), new THREE.MeshStandardMaterial({ color: 0x0c1a36, emissive: pCol, emissiveIntensity: 0.3, metalness: 0.7, roughness: 0.25 })));
       globe.add(new THREE.Mesh(new THREE.TorusGeometry(13.1, 1.68, 10, 36), new THREE.MeshBasicMaterial({ color: pCol, wireframe: true, transparent: true, opacity: 0.32 })));
-      globe.rotation.x = Math.PI / 3.2;
     } else {
-      globe.add(new THREE.Mesh(new THREE.SphereGeometry(11, 32, 32), new THREE.MeshStandardMaterial({ color: 0x0c1a36, emissive: pCol, emissiveIntensity: 0.2, roughness: 0.6 })));
-      globe.add(new THREE.Mesh(new THREE.SphereGeometry(11.15, 20, 14), new THREE.MeshBasicMaterial({ color: pCol, wireframe: true, transparent: true, opacity: 0.26 })));
+      globe.add(new THREE.Mesh(new THREE.SphereGeometry(12, 32, 24), new THREE.MeshStandardMaterial({ color: 0x0b1630, emissive: pCol, emissiveIntensity: 0.26, roughness: 0.55, metalness: 0.3 })));
+      globe.add(new THREE.Mesh(new THREE.SphereGeometry(12.25, 18, 14), new THREE.MeshBasicMaterial({ color: pCol, wireframe: true, transparent: true, opacity: 0.25 })));
     }
     contentGroup.add(globe);
-    state.rotators.push({ obj: globe, speed: 0.0025 });
-    getSectorsForPlanet(pl).forEach((sc, i, arr) => {
-      const ang = (i / arr.length) * Math.PI * 2;
-      const pos = isRing
-        ? new THREE.Vector3(Math.cos(ang) * 14.5, Math.sin(ang) * 5.5, Math.sin(ang) * 11)
-        : new THREE.Vector3(Math.cos(ang) * 12.6 * Math.cos(i * 0.7), Math.sin(i * 1.3) * 7, Math.sin(ang) * 12.6 * Math.cos(i * 0.7));
-      const pin = new THREE.Mesh(new THREE.OctahedronGeometry(sc.canon ? 1.1 : 0.8, 0), new THREE.MeshBasicMaterial({ color: sc.canon ? 0xffb84d : 0xff2a9d }));
+    state.rotators.push({ obj: globe, speed: 0.0024 });
+
+    const sectors = getSectorsForPlanet(pl);
+    sectors.forEach((sc, i) => {
+      const ang = (i / sectors.length) * Math.PI * 2;
+      const lat = isRing ? 0 : ((i % 3) - 1) * 0.42;
+      const rad = isRing ? 15.6 : 13.4;
+      const pos = new THREE.Vector3(Math.cos(ang) * Math.cos(lat) * rad, Math.sin(lat) * rad, Math.sin(ang) * Math.cos(lat) * rad);
+      const pin = new THREE.Mesh(new THREE.OctahedronGeometry(sc.canon ? 0.95 : 0.65, 0), new THREE.MeshBasicMaterial({ color: sc.canon ? 0xffd859 : pCol }));
       pin.position.copy(pos);
       contentGroup.add(pin);
-      state.rotators.push({ obj: pin, speed: 0.02 });
-      state.interactives.push({ id: sc.id, kind: "sector", name: sc.name, pos, color: sc.canon ? "#ffb84d" : "#ff2a9d", priority: sc.canon ? 4 : 1, data: sc, obj: pin });
+      state.interactives.push({ id: sc.id, kind: "sector", name: sc.name, pos, color: sc.canon ? "#ffd859" : "#" + pCol.getHexString(), priority: sc.canon ? 4 : 2, data: sc, obj: pin });
     });
   }
 
-  // ---------- Navigation ----------
-  function reachFit() {
-    const pts = D.galaxies.map(g => ({ pos: galPos(g.id), r: galRadius(g.id) * 1.4 }));
-    return fitDistance(pts, 1.08);
-  }
-  function goHome() {
-    state.level = "reach";
-    state.galaxy = state.region = state.system = state.planet = null;
-    state.focusedPowerId = null; state.selected = null;
-    closeAllOverlays();
-    buildReachScene();
-    renderBreadcrumbs();
-    const f = reachFit();
-    flyTo(f.center, f.dist, 0.42, 1.12, 750);
+  // ---------- Level Transitions ----------
+  function setLevelLimits(level) {
+    const limits = {
+      reach:  [50, 920],
+      galaxy: [18, 260],
+      region: [14, 210],
+      system: [12, 170],
+      planet: [16, 95]
+    }[level] || [20, 400];
+    controls.minDistance = limits[0];
+    controls.maxDistance = limits[1];
   }
 
-  function hudCoverFraction() {
-    if (!hudPanel || hudPanel.classList.contains("hidden")) return 0;
-    const h = container.clientHeight || 540;
-    return Math.min(0.6, hudPanel.offsetHeight / h);
+  function goHome() {
+    state.level = "reach";
+    state.galaxy = state.region = state.system = state.planet = state.selected = null;
+    state.focusedPowerId = null;
+    hudPanel?.classList.add("hidden");
+    hudPanel?.classList.remove("power-focus");
+    setLevelLimits("reach");
+    buildReachScene();
+    renderBreadcrumbs();
+    const pts = D.galaxies.map(g => ({ pos: galPos(g.id), r: galRadius(g.id) * 1.45 }));
+    const f = framePoints(pts, 1.05, 0);
+    flyTo(f.center, f.dist, 0.08, 0.68, 720);
   }
-  // Frames pts; when the HUD covers the bottom, lifts the content into the visible band.
-  function framePoints(pts, pad, cover) {
-    const f = fitDistance(pts, pad);
-    if (cover > 0.05) {
-      const vFov = THREE.MathUtils.degToRad(camera.fov);
-      const dist = f.dist / Math.max(0.35, 1 - cover) * 1.02;
-      const theta = 0.42, phi = 1.05;
-      const z = new THREE.Vector3(Math.sin(phi) * Math.sin(theta), Math.cos(phi), Math.sin(phi) * Math.cos(theta));
-      const x = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), z).normalize();
-      const up = new THREE.Vector3().crossVectors(z, x).normalize();
-      const shift = (cover / 2) * 2 * dist * Math.tan(vFov / 2);
-      f.center = f.center.clone().addScaledVector(up, -shift);
-      f.dist = dist;
-    }
-    return f;
+
+  function goUpOneLevel() {
+    hudPanel?.classList.add("hidden");
+    hudPanel?.classList.remove("power-focus");
+    if (state.level === "planet") return enterSystem(state.system);
+    if (state.level === "system") return enterRegion(state.region);
+    if (state.level === "region") return enterGalaxy(state.galaxy);
+    return goHome();
   }
 
   function focusPower(powerId) {
@@ -1008,138 +1087,203 @@
     if (!pt) {
       const owned = D.galaxies.filter(g => galaxyOwnerInfo(g.id).shares.some(sh => sh[0] === powerId)).map(g => g.id);
       if (!owned.length) return;
-      pt = { id: powerId, name: ownerName(powerId), short: ownerName(powerId), color: ownerColor(powerId), galaxies: owned, capital: "—", note: ownerName(powerId) + " holds regions in " + owned.length + " galax" + (owned.length === 1 ? "y." : "ies.") };
+      pt = { id: powerId, name: ownerName(powerId), short: OWNER_SHORT[powerId] || ownerName(powerId), color: ownerColor(powerId), galaxies: owned, capital: "—", note: ownerName(powerId) + " holds regions in " + owned.length + " galax" + (owned.length === 1 ? "y." : "ies.") };
     }
     if (state.level !== "reach") {
       state.level = "reach";
       state.galaxy = state.region = state.system = state.planet = null;
+      setLevelLimits("reach");
       buildReachScene();
     }
     state.focusedPowerId = powerId;
     state.showTerritories = true;
+    const terrBtn = document.getElementById("map-terr-toggle");
     if (terrBtn) terrBtn.textContent = "Territories: ON";
-    applyTerritoryHighlight();
+    applyReachStyle();
     renderBreadcrumbs();
+
     const ids = pt.galaxies.concat(pt.enclaves || []).filter(g => D.map3d.galaxies[g]);
     const full = D.powers.find(p => p.id === powerId) || {};
-    openHud({ id: pt.id, kind: "power", name: pt.name, isCapital: !!full.id, data: { ...full, ...pt } });
+    openHud({ id: pt.id, kind: "power", name: pt.name, isCapital: !!full.id, color: ownerColor(powerId), data: { ...full, ...pt } });
     hudPanel.classList.add("power-focus");
-    const f = framePoints(ids.map(g => ({ pos: galPos(g), r: galRadius(g) * 1.5 })), 1.0, hudCoverFraction());
-    flyTo(f.center, f.dist, 0.42, 1.05, 850);
-  }
-  function enterGalaxy(gal) {
-    state.level = "galaxy"; state.galaxy = gal;
-    state.region = state.system = state.planet = null;
-    state.focusedPowerId = null;
-    buildGalaxyScene(gal);
-    renderBreadcrumbs();
-    flyTo(new THREE.Vector3(), isPortrait() ? 118 : 86, 0.4, 1.0, 750);
-    openHud({ id: gal.id, kind: "galaxy", name: gal.name, isCapital: !gal.generated, data: gal });
-  }
-  function enterRegion(reg) {
-    state.level = "region"; state.region = reg;
-    state.system = state.planet = null;
-    buildRegionScene(reg, state.galaxy);
-    renderBreadcrumbs();
-    flyTo(new THREE.Vector3(), isPortrait() ? 120 : 88, 0.55, 1.05, 700);
-    openHud({ id: reg.id, kind: "region", name: reg.name, data: reg });
-  }
-  function enterSystem(sys) {
-    state.level = "system"; state.system = sys; state.planet = null;
-    buildSystemScene(sys);
-    renderBreadcrumbs();
-    const n = getPlanetsForSystem(sys).length;
-    flyTo(new THREE.Vector3(), (isPortrait() ? 70 : 52) + n * 3.2, 0.5, 0.92, 700);
-    openHud({ id: sys.id, kind: "system", name: sys.name, data: sys });
-  }
-  function enterPlanet(pl) {
-    state.level = "planet"; state.planet = pl;
-    buildPlanetScene(pl);
-    renderBreadcrumbs();
-    flyTo(new THREE.Vector3(), isPortrait() ? 46 : 38, 0.4, 1.15, 700);
-    openHud({ id: pl.id, kind: "planet", name: pl.name, isCapital: pl.type === "Core", data: pl });
-  }
-  function goUpOneLevel() {
-    if (state.level === "planet") enterSystem(state.system);
-    else if (state.level === "system") enterRegion(state.region);
-    else if (state.level === "region") enterGalaxy(state.galaxy);
-    else goHome();
+
+    const f = framePoints(ids.map(g => ({ pos: galPos(g), r: galRadius(g) * 1.65 })), 1.12, hudCoverFraction());
+    flyTo(f.center, f.dist, 0.14, 0.72, 780);
   }
 
-  // ---------- Labels (declutter + LOD) ----------
+  function enterGalaxy(gal) {
+    state.level = "galaxy";
+    state.galaxy = gal;
+    state.region = state.system = state.planet = null;
+    state.focusedPowerId = null;
+    setLevelLimits("galaxy");
+    buildGalaxyScene(gal);
+    renderBreadcrumbs();
+    openHud({ id: gal.id, kind: "galaxy", name: gal.name, isCapital: !gal.generated, color: ownerColor(galaxyOwnerInfo(gal.id).shares[0][0]), data: gal });
+    flyTo(new THREE.Vector3(0, 0, 8), 118, 0.35, 0.76, 750);
+  }
+
+  function enterRegion(reg) {
+    state.level = "region";
+    state.region = reg;
+    state.system = state.planet = null;
+    setLevelLimits("region");
+    buildRegionScene(reg, state.galaxy);
+    renderBreadcrumbs();
+    openHud({ id: reg.id, kind: "region", name: reg.name, color: reg.color, data: reg });
+    flyTo(new THREE.Vector3(0, 0, 4), 88, 0.45, 0.92, 700);
+  }
+
+  function enterSystem(sys) {
+    state.level = "system";
+    state.system = sys;
+    state.planet = null;
+    setLevelLimits("system");
+    buildSystemScene(sys, state.region);
+    renderBreadcrumbs();
+    openHud({ id: sys.id, kind: "system", name: sys.name, color: sys.color, data: sys });
+    flyTo(new THREE.Vector3(0, 0, 4), 82, 0.55, 0.85, 700);
+  }
+
+  function enterPlanet(pl) {
+    state.level = "planet";
+    state.planet = pl;
+    setLevelLimits("planet");
+    buildPlanetScene(pl);
+    renderBreadcrumbs();
+    openHud({ id: pl.id, kind: "planet", name: pl.name, isCapital: pl.type === "Core", color: ownerColor(pl.owner), data: pl });
+    flyTo(new THREE.Vector3(0, 0, 0), 42, 0.4, 1.08, 650);
+  }
+
+  // ---------- Labels with Guaranteed Focus Placement & Declutter ----------
   const labelPool = [];
-  const SHORT = { aurelian: "Aurelian Empire", federation: "Federation", sylvaran: "Sylvaran", vyrm: "Vyrm", kessari: "Kessari", lumeris: "Lumeris", karn: "Karn", wildmane: "Wildmane", noctis: "Noctis", axiom: "Axiom", "free-marches": "Free Marches", orrun: "Orrun Compact", sable: "Sable Concord", veyra: "Veyra", independent: "Independent", contested: "Contested", syndicate: "Syndicates" };
+
   function labelSubtitle(it) {
     if (it.kind === "galaxy" && state.level === "reach") {
       const shares = galaxyOwnerInfo(it.id).shares;
-      return "— " + shares.map(([o]) => SHORT[o] || o).join(" / ");
+      return "— " + shares.map(([o]) => OWNER_SHORT[o] || o).join(" / ");
     }
-    if (it.kind === "region" && state.level === "galaxy" && it.data && it.data.owner) return "— " + (SHORT[it.data.owner] || it.data.owner);
+    if (it.kind === "region" && state.level === "galaxy" && it.data && it.data.owner) {
+      return "— " + (OWNER_SHORT[it.data.owner] || it.data.owner);
+    }
     return "";
   }
 
   function syncLabels() {
-    const w = container.clientWidth || 390, h = container.clientHeight || 540;
-    const items = state.interactives.map(it => {
+    const w = container.clientWidth || 390;
+    const h = container.clientHeight || 560;
+    let topSafe = 4;
+    const ctl = document.querySelector(".map-topbar");
+    if (ctl) {
+      const cr = ctl.getBoundingClientRect(), lr = labelsLayer.getBoundingClientRect();
+      topSafe = Math.max(4, cr.bottom - lr.top + 4);
+    }
+    const hudTop = (hudPanel && !hudPanel.classList.contains("hidden")) ? Math.max(topSafe + 40, h - hudPanel.offsetHeight - 6) : h - 4;
+    const fid = state.level === "reach" ? state.focusedPowerId : null;
+    const focusPt = fid ? D.map3d.powerTerritories.find(p => p.id === fid) : null;
+
+    const items = [];
+    for (const it of state.interactives) {
+      if (fid) {
+        if (it.kind !== "galaxy") continue;
+        const owned = focusPt
+          ? (powerOwns(focusPt, it.id) || (focusPt.enclaves || []).includes(it.id))
+          : galaxyOwnerInfo(it.id).shares.some(sh => sh[0] === fid);
+        if (!owned) continue;
+      }
       const wp = it.obj ? it.obj.position : it.pos;
       const proj = wp.clone().project(camera);
-      return { it, sx: (proj.x * 0.5 + 0.5) * w, sy: (-proj.y * 0.5 + 0.5) * h, z: proj.z, dist: camera.position.distanceTo(wp),
-        prio: (state.selected && state.selected.id === it.id ? 10 : it.priority || 1) };
-    }).filter(x => x.z < 1 && x.sx > -40 && x.sx < w + 40 && x.sy > 60 && x.sy < h - 10);
+      if (proj.z >= 1) continue;
+      const sx = (proj.x * 0.5 + 0.5) * w;
+      const sy = (-proj.y * 0.5 + 0.5) * h;
+      if (!fid && (sx < -30 || sx > w + 30 || sy < topSafe - 20 || sy > h + 10)) continue;
+      const dist = camera.position.distanceTo(wp);
+      let prio = state.selected && state.selected.id === it.id ? 12 : (it.priority || 1);
+      if (fid) {
+        // Canon owned galaxies of the focused power get highest priority
+        const isPrimary = focusPt ? focusPt.galaxies.includes(it.id) : true;
+        prio = isPrimary ? 11 : 8;
+      }
+      items.push({ it, sx, sy, dist, prio });
+    }
     items.sort((a, b) => b.prio - a.prio || a.dist - b.dist);
-    let topSafe = 4;
-    const ctl = document.querySelector(".map-topbar") || document.querySelector(".map-controls");
-    if (ctl) { const cr = ctl.getBoundingClientRect(), lr = labelsLayer.getBoundingClientRect(); topSafe = Math.max(4, cr.bottom - lr.top + 4); }
-    const hudTop = (hudPanel && !hudPanel.classList.contains("hidden")) ? h - hudPanel.offsetHeight - 6 : h - 4;
-    const dense = state.level === "galaxy" || state.level === "region";
+
     const placed = [];
     let used = 0;
+    const dense = state.level === "galaxy" || state.level === "region";
+    const camDist = camera.position.distanceTo(controls.target);
+
     for (const e of items) {
-      // LOD: in dense levels hide minor labels that are far from the camera target
-      if (dense && e.prio < 4 && e.dist > cam.dist * 1.05) continue;
-      if (state.level === "reach" && state.focusedPowerId && e.it.isHazard) continue;
-      if (state.level === "reach" && state.focusedPowerId && e.it.kind === "galaxy") {
-        const pt = D.map3d.powerTerritories.find(p => p.id === state.focusedPowerId);
-        if (pt && !powerOwns(pt, e.it.id) && !(pt.enclaves || []).includes(e.it.id)) continue;
-        e.prio = 9;
+      if (dense && e.prio < 4 && e.dist > camDist * 1.15) continue;
+      let el = labelPool[used];
+      if (!el) {
+        el = document.createElement("button");
+        el.type = "button";
+        el.className = "map3d-label";
+        labelsLayer.appendChild(el);
+        labelPool.push(el);
       }
       const sub = labelSubtitle(e.it);
-      let el = labelPool[used];
-      if (!el) { el = document.createElement("button"); el.type = "button"; el.className = "map3d-label"; labelsLayer.appendChild(el); labelPool.push(el); }
       const title = (e.it.isCapital ? "👑 " : e.it.isHazard ? "⚠ " : "") + e.it.name;
-      if (sub) { el.innerHTML = ""; const t1 = document.createElement("span"); t1.textContent = title; const t2 = document.createElement("small"); t2.className = "map3d-sub"; t2.textContent = sub; t2.style.color = e.it.kind === "galaxy" ? ownerColor(galaxyOwnerInfo(e.it.id).shares[0][0]) : ownerColor(e.it.data.owner); el.appendChild(t1); el.appendChild(t2); }
-      else el.textContent = title;
+      if (sub) {
+        el.innerHTML = "";
+        const t1 = document.createElement("span"); t1.textContent = title;
+        const t2 = document.createElement("small"); t2.className = "map3d-sub"; t2.textContent = sub;
+        t2.style.color = e.it.kind === "galaxy" ? ownerColor(galaxyOwnerInfo(e.it.id).shares[0][0]) : ownerColor(e.it.data.owner);
+        el.appendChild(t1); el.appendChild(t2);
+      } else {
+        el.textContent = title;
+      }
       el.style.display = "flex";
-      const boxW = el.offsetWidth || 80, boxH = el.offsetHeight || 21;
-      const hits = (left, top) => placed.some(q => !(left + boxW < q.left - 3 || left > q.left + q.w + 3 || top + boxH < q.top - 2 || top > q.top + q.h + 2));
-      const clampL = (l) => Math.max(3, Math.min(l, w - 3 - boxW));
-      const clampT = (t) => Math.max(topSafe, Math.min(t, hudTop - boxH));
+      const boxW = el.offsetWidth || 96;
+      const boxH = el.offsetHeight || 22;
+
+      const hits = (l, t) => placed.some(q => !(l + boxW < q.l - 3 || l > q.l + q.w + 3 || t + boxH < q.t - 2 || t > q.t + q.h + 2));
+      const clampL = l => Math.max(3, Math.min(l, w - 3 - boxW));
+      const clampT = t => Math.max(topSafe, Math.min(t, hudTop - boxH));
       const inside = (l, t) => l >= 3 && l + boxW <= w - 3 && t >= topSafe && t + boxH <= hudTop;
+
       const raw = [
-        [e.sx - boxW / 2, e.sy - 12 - boxH, 0],
-        [e.sx - boxW / 2, e.sy + 10, 1],
-        [e.sx + 14, e.sy - boxH / 2, 2],
-        [e.sx - 14 - boxW, e.sy - boxH / 2, 3]
+        [e.sx - boxW / 2, e.sy - 12 - boxH],
+        [e.sx - boxW / 2, e.sy + 12],
+        [e.sx + 14, e.sy - boxH / 2],
+        [e.sx - 14 - boxW, e.sy - boxH / 2],
+        [e.sx - boxW / 2, e.sy - 34 - boxH],
+        [e.sx - boxW / 2, e.sy + 32],
+        [e.sx + 14, e.sy - boxH - 6],
+        [e.sx - 14 - boxW, e.sy + 8]
       ];
       let spot = raw.find(([l, t]) => inside(l, t) && !hits(l, t));
       if (!spot && e.prio >= 3) {
-        // Important labels (galaxies, canon regions) are nudged back on-screen instead of dropped
-        for (const [l, t, k] of raw) { const cl = clampL(l), ct = clampT(t); if (!hits(cl, ct)) { spot = [cl, ct, k]; break; } }
+        for (const [l, t] of raw) {
+          const cl = clampL(l), ct = clampT(t);
+          if (!hits(cl, ct)) { spot = [cl, ct]; break; }
+        }
+      }
+      // For focused-power owned galaxies, guarantee placement by vertical stepping if crowded
+      if (!spot && fid && e.prio >= 10) {
+        const cl = clampL(e.sx - boxW / 2);
+        for (let dy = 0; dy <= 160; dy += 18) {
+          for (const dir of [-1, 1]) {
+            const ct = clampT(e.sy + dir * dy - boxH / 2);
+            if (!hits(cl, ct)) { spot = [cl, ct]; break; }
+          }
+          if (spot) break;
+        }
       }
       if (!spot) { el.style.display = "none"; continue; }
-      const [left, top, kind] = spot;
-      placed.push({ left, top, w: boxW, h: boxH });
-      // Position by the label's top-left corner so the drawn box matches the collision box
+      const [left, top] = spot;
+      placed.push({ l: left, t: top, w: boxW, h: boxH });
       el.style.transform = "translate(" + Math.round(left) + "px, " + Math.round(top) + "px)";
-      el.style.opacity = String(Math.max(0.5, Math.min(1, 1.3 - e.dist / 420)));
-      el.style.borderColor = (state.selected && state.selected.id === e.it.id) ? "#ffffff" : (e.it.kind === "galaxy" && state.level === "reach" ? ownerColor(galaxyOwnerInfo(e.it.id).shares[0][0]) : e.it.color);
-      el.dataset.kind = String(kind);
+      el.style.opacity = fid ? "1" : String(Math.max(0.62, Math.min(1, 1.35 - e.dist / 600)));
+      el.style.borderColor = (state.selected && state.selected.id === e.it.id) ? "#ffffff" : e.it.color;
       el.dataset.itemId = e.it.id;
       used++;
-      if (used >= (state.level === "region" ? 14 : state.level === "galaxy" ? 16 : 22)) break;
+      if (used >= (fid ? 12 : state.level === "reach" ? 20 : 16)) break;
     }
     for (let i = used; i < labelPool.length; i++) labelPool[i].style.display = "none";
   }
+
   labelsLayer.addEventListener("click", e => {
     const btn = e.target.closest(".map3d-label");
     if (!btn) return;
@@ -1156,205 +1300,220 @@
       if (item.kind === "planet") return enterPlanet(item.data);
     }
     const pos = (item.obj ? item.obj.position : item.pos).clone();
-    const td = item.kind === "galaxy" ? 46 : item.kind === "region" ? 34 : item.kind === "system" ? 30 : 22;
-    flyTo(pos, Math.max(td, cam.dist * 0.55), cam.theta, Math.min(1.25, Math.max(0.75, cam.phi)), 650);
+    const curDist = camera.position.distanceTo(controls.target);
+    const td = item.kind === "galaxy" ? 95 : item.kind === "region" ? 42 : item.kind === "system" ? 36 : 26;
+    const curSph = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+    flyTo(pos, Math.min(curDist, Math.max(td, curDist * 0.65)), curSph.theta, Math.min(1.2, Math.max(0.55, curSph.phi)), 620);
     openHud(item);
   }
 
-  // ---------- Controls ----------
-  const pointers = new Map();
-  let dragDist = 0, lastPinch = 0, lastMid = null;
+  // ---------- Clean Single-Finger Tap Detection (Works Alongside OrbitControls) ----------
+  let tapStart = null;
+  const activePointers = new Set();
   renderer.domElement.addEventListener("pointerdown", e => {
-    renderer.domElement.setPointerCapture(e.pointerId);
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, btn: e.button });
-    dragDist = 0; cam.fly = null;
-    if (pointers.size === 2) {
-      const [p1, p2] = [...pointers.values()];
-      lastPinch = Math.hypot(p1.x - p2.x, p1.y - p2.y);
-      lastMid = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
-    }
+    activePointers.add(e.pointerId);
+    if (activePointers.size === 1) tapStart = { x: e.clientX, y: e.clientY, t: performance.now(), multi: false };
+    else if (tapStart) tapStart.multi = true;
   });
-  function panCamera(dx, dy) {
-    const scale = cam.dist * 0.0014;
-    const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
-    const up = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 1);
-    cam.target.addScaledVector(right, -dx * scale);
-    cam.target.addScaledVector(up, dy * scale);
-  }
-  renderer.domElement.addEventListener("pointermove", e => {
-    if (!pointers.has(e.pointerId)) return;
-    const prev = pointers.get(e.pointerId);
-    const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
-    dragDist += Math.hypot(dx, dy);
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, btn: prev.btn });
-    if (pointers.size === 1) {
-      if (e.shiftKey || prev.btn === 2) panCamera(dx, dy);
-      else { cam.velTheta = -dx * 0.0068; cam.velPhi = -dy * 0.0068; cam.theta += cam.velTheta; cam.phi += cam.velPhi; }
-    } else if (pointers.size === 2) {
-      const [p1, p2] = [...pointers.values()];
-      const dist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
-      const mid = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
-      if (lastPinch > 0) cam.dist *= lastPinch / Math.max(10, dist);
-      if (lastMid) panCamera(mid.x - lastMid.x, mid.y - lastMid.y);
-      lastPinch = dist; lastMid = mid;
+  renderer.domElement.addEventListener("pointerup", e => {
+    activePointers.delete(e.pointerId);
+    if (tapStart && !tapStart.multi && activePointers.size === 0) {
+      const moved = Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y);
+      if (moved < 10 && performance.now() - tapStart.t < 380) handleCanvasTap(e.clientX, e.clientY);
     }
+    if (activePointers.size === 0) tapStart = null;
   });
-  function endPointer(e) {
-    if (!pointers.has(e.pointerId)) return;
-    const tap = pointers.size === 1 && dragDist < 9;
-    pointers.delete(e.pointerId);
-    if (pointers.size < 2) { lastPinch = 0; lastMid = null; }
-    if (tap) handleCanvasTap(e.clientX, e.clientY);
-  }
-  renderer.domElement.addEventListener("pointerup", endPointer);
-  renderer.domElement.addEventListener("pointercancel", endPointer);
-  renderer.domElement.addEventListener("contextmenu", e => e.preventDefault());
-  renderer.domElement.addEventListener("wheel", e => { e.preventDefault(); cam.fly = null; cam.dist *= e.deltaY > 0 ? 1.1 : 0.91; }, { passive: false });
+  renderer.domElement.addEventListener("pointercancel", e => {
+    activePointers.delete(e.pointerId);
+    if (activePointers.size === 0) tapStart = null;
+  });
 
   function handleCanvasTap(clientX, clientY) {
     const rect = renderer.domElement.getBoundingClientRect();
     const tx = clientX - rect.left, ty = clientY - rect.top;
-    let best = null, bestD = 30;
+    let best = null, bestD = 38;
     for (const it of state.interactives) {
       const p = (it.obj ? it.obj.position : it.pos).clone().project(camera);
       if (p.z >= 1) continue;
       const d = Math.hypot((p.x * 0.5 + 0.5) * rect.width - tx, (-p.y * 0.5 + 0.5) * rect.height - ty);
-      if (d < bestD - (it.priority >= 4 ? 6 : 0)) { bestD = d; best = it; }
+      if (d < bestD - (it.priority >= 4 ? 5 : 0)) { bestD = d; best = it; }
     }
     if (best) selectItem(best);
   }
 
+  // ---------- UI Controls Wiring ----------
   document.getElementById("map-up")?.addEventListener("click", goUpOneLevel);
   document.getElementById("map-home")?.addEventListener("click", goHome);
-  document.getElementById("map-zoom-in")?.addEventListener("click", () => { cam.fly = null; cam.dist *= 0.8; });
-  document.getElementById("map-zoom-out")?.addEventListener("click", () => { cam.fly = null; cam.dist *= 1.24; });
-  document.getElementById("map-hud-close")?.addEventListener("click", () => { hudPanel.classList.add("hidden"); state.selected = null; });
-  document.getElementById("map-lore-close")?.addEventListener("click", () => lorePanel.classList.add("hidden"));
-  document.getElementById("map-lore-toggle")?.addEventListener("click", () => { hudPanel.classList.add("hidden"); legendPanel?.classList.add("hidden"); lorePanel.classList.toggle("hidden"); });
-  document.getElementById("map-legend-toggle")?.addEventListener("click", () => { hudPanel.classList.add("hidden"); lorePanel.classList.add("hidden"); legendPanel?.classList.toggle("hidden"); });
+  document.getElementById("map-zoom-in")?.addEventListener("click", () => {
+    flyTween = null;
+    const off = camera.position.clone().sub(controls.target).multiplyScalar(0.78);
+    if (off.length() >= controls.minDistance) camera.position.copy(controls.target).add(off);
+  });
+  document.getElementById("map-zoom-out")?.addEventListener("click", () => {
+    flyTween = null;
+    const off = camera.position.clone().sub(controls.target).multiplyScalar(1.26);
+    if (off.length() <= controls.maxDistance) camera.position.copy(controls.target).add(off);
+  });
+  document.getElementById("map-hud-close")?.addEventListener("click", () => {
+    hudPanel.classList.add("hidden");
+    hudPanel.classList.remove("power-focus");
+    state.selected = null;
+  });
+  document.getElementById("map-lore-close")?.addEventListener("click", () => lorePanel?.classList.add("hidden"));
   document.getElementById("map-legend-close")?.addEventListener("click", () => legendPanel?.classList.add("hidden"));
+  document.getElementById("map-lore-toggle")?.addEventListener("click", () => {
+    hudPanel?.classList.add("hidden"); legendPanel?.classList.add("hidden"); lorePanel?.classList.toggle("hidden");
+  });
+  document.getElementById("map-legend-toggle")?.addEventListener("click", () => {
+    hudPanel?.classList.add("hidden"); lorePanel?.classList.add("hidden"); legendPanel?.classList.toggle("hidden");
+  });
+
+  const terrBtn = document.getElementById("map-terr-toggle");
   terrBtn?.addEventListener("click", () => {
     state.showTerritories = !state.showTerritories;
     terrBtn.textContent = state.showTerritories ? "Territories: ON" : "Territories: OFF";
-    applyTerritoryHighlight();
+    if (state.level === "reach") applyReachStyle();
   });
 
-  const legendList = document.getElementById("map-legend-list");
-  if (legendList) {
-    const minors = (D.map3d.minorRealms || []).map(m => ({ id: m.id, short: m.name }));
-    const extra = [{ id: "syndicate", short: "Syndicates" }, { id: "independent", short: "Independent" }, { id: "contested", short: "Contested" }];
-    const galCount = id => D.galaxies.filter(g => galaxyOwnerInfo(g.id).shares.some(sh => sh[0] === id)).length;
-    legendList.innerHTML = D.map3d.powerTerritories.map(pt =>
-      '<button type="button" class="legend-chip" data-power="' + pt.id + '"><span class="legend-dot" style="background:' + ownerColor(pt.id) + '"></span><span>' + pt.short + ' · ' + pt.galaxies.length + ' gal.</span></button>'
-    ).join("") + minors.concat(extra).map(m =>
-      '<button type="button" class="legend-chip legend-chip-minor" data-power="' + m.id + '"><span class="legend-dot" style="background:' + ownerColor(m.id) + '"></span><span>' + m.short + ' · ' + galCount(m.id) + ' gal.</span></button>'
-    ).join("");
-    legendList.addEventListener("click", e => { const btn = e.target.closest("[data-power]"); if (btn) focusPower(btn.dataset.power); });
-  }
-
-  // Political / Natural map mode toggle (political on by default)
-  const modeBtn = document.createElement("button");
-  modeBtn.type = "button"; modeBtn.className = "hud-btn"; modeBtn.id = "map-mode-toggle";
-  modeBtn.textContent = "Map: Political";
-  modeBtn.title = "Switch between the political map (galaxies tinted by owner) and the natural view";
-  const terrBtnEl = document.getElementById("map-terr-toggle");
-  if (terrBtnEl && terrBtnEl.parentNode) terrBtnEl.parentNode.insertBefore(modeBtn, terrBtnEl.nextSibling);
-  modeBtn.addEventListener("click", () => {
+  const modeBtn = document.getElementById("map-mode-toggle");
+  modeBtn?.addEventListener("click", () => {
     state.political = !state.political;
     modeBtn.textContent = state.political ? "Map: Political" : "Map: Natural";
-    if (state.level === "reach") { applyPoliticalTint(); applyTerritoryHighlight(); }
+    if (state.level === "reach") applyReachStyle();
     else if (state.level === "galaxy" && state.galaxy) buildGalaxyScene(state.galaxy);
   });
 
-  const jumpSel = document.getElementById("map-seat-jump");
-  if (jumpSel) {
-    jumpSel.innerHTML = '<option value="">Jump to Power / Galaxy / Capital…</option>';
-    const g1 = document.createElement("optgroup"); g1.label = "10 Great Powers (Territory Zoom)";
-    D.map3d.powerTerritories.forEach(p => g1.appendChild(new Option("⬡ " + p.name + " (" + p.galaxies.length + ")", "power:" + p.id)));
-    jumpSel.appendChild(g1);
-    const g2 = document.createElement("optgroup"); g2.label = D.galaxies.length + " Known Reach Galaxies";
-    D.galaxies.forEach(g => g2.appendChild(new Option("◈ " + g.name, "galaxy:" + g.id)));
-    jumpSel.appendChild(g2);
-    const g3 = document.createElement("optgroup"); g3.label = "Capitals, House Seats & HQs";
-    (D.seats || []).forEach((s, idx) => g3.appendChild(new Option("👑 " + s.name, "seat:" + idx)));
-    jumpSel.appendChild(g3);
-    jumpSel.addEventListener("change", () => {
-      const val = jumpSel.value;
-      if (!val) return;
-      const [type, key] = val.split(":");
-      if (type === "power") focusPower(key);
-      else if (type === "galaxy") { const g = D.galaxies.find(x => x.id === key); if (g) enterGalaxy(g); }
-      else if (type === "seat") {
-        const seat = D.seats[Number(key)];
-        if (seat) {
-          const g = D.galaxies.find(x => x.id === seat.path[0]);
-          const rg = g && getRegionsForGalaxy(g).find(x => x.id === seat.path[1]);
-          const sy = rg && getSystemsForRegion(rg, g).find(x => x.id === seat.path[2]);
-          const pl = sy && getPlanetsForSystem(sy).find(x => x.id === seat.path[3]);
-          if (g && rg && sy && pl) { state.galaxy = g; state.region = rg; state.system = sy; enterPlanet(pl); }
-          else if (g) enterGalaxy(g);
-        }
-      }
-      jumpSel.value = "";
+  // Legend chips
+  const legendList = document.getElementById("map-legend-list");
+  if (legendList) {
+    const galCount = id => D.galaxies.filter(g => galaxyOwnerInfo(g.id).shares.some(sh => sh[0] === id)).length;
+    const minors = [
+      { id: "free-marches", short: "Free Marches" },
+      { id: "orrun", short: "Orrun Compact" },
+      { id: "sable", short: "Sable Concord" },
+      { id: "veyra", short: "Veyra" },
+      { id: "syndicate", short: "Syndicates" },
+      { id: "independent", short: "Independent" },
+      { id: "contested", short: "Contested" }
+    ];
+    legendList.innerHTML = D.map3d.powerTerritories.map(pt =>
+      '<button type="button" class="legend-chip" data-power="' + pt.id + '"><span class="legend-dot" style="background:' + ownerColor(pt.id) + '"></span><span>' + pt.short + " · " + pt.galaxies.length + " gal.</span></button>"
+    ).join("") + minors.map(m =>
+      '<button type="button" class="legend-chip legend-chip-minor" data-power="' + m.id + '"><span class="legend-dot" style="background:' + ownerColor(m.id) + '"></span><span>' + m.short + " · " + galCount(m.id) + " gal.</span></button>"
+    ).join("");
+    legendList.addEventListener("click", e => {
+      const btn = e.target.closest("[data-power]");
+      if (btn) focusPower(btn.dataset.power);
     });
   }
 
-  // ---------- Loop ----------
+  // Quick-jump dropdown
+  const jumpSel = document.getElementById("map-seat-jump");
+  if (jumpSel) {
+    jumpSel.innerHTML = '<option value="">Jump to Power / Galaxy / Capital…</option>';
+    const g1 = document.createElement("optgroup"); g1.label = "10 Great Powers";
+    D.map3d.powerTerritories.forEach(p => g1.appendChild(new Option("⬡ " + p.name + " (" + p.galaxies.length + ")", "power:" + p.id)));
+    jumpSel.appendChild(g1);
+    const g2 = document.createElement("optgroup"); g2.label = D.galaxies.length + " Known Reach Galaxies";
+    D.galaxies.forEach(g => g2.appendChild(new Option("✦ " + g.name, "gal:" + g.id)));
+    jumpSel.appendChild(g2);
+    const g3 = document.createElement("optgroup"); g3.label = "Canon Capitals & Landmarks";
+    D.galaxies.forEach(g => (g.regions || []).forEach(r => (r.systems || []).forEach(sy => (sy.planets || []).forEach(pl => {
+      g3.appendChild(new Option("👑 " + pl.name + " (" + g.name + ")", "pl:" + g.id + "/" + r.id + "/" + sy.id + "/" + pl.id));
+    }))));
+    jumpSel.appendChild(g3);
+    jumpSel.addEventListener("change", () => {
+      const v = jumpSel.value;
+      if (!v) return;
+      jumpSel.value = "";
+      if (v.startsWith("power:")) return focusPower(v.slice(6));
+      if (v.startsWith("gal:")) { const g = D.galaxies.find(x => x.id === v.slice(4)); if (g) enterGalaxy(g); return; }
+      if (v.startsWith("pl:")) {
+        const [gid, rid, sid, pid] = v.slice(3).split("/");
+        const g = D.galaxies.find(x => x.id === gid);
+        if (!g) return;
+        state.galaxy = g;
+        const r = getRegionsForGalaxy(g).find(x => x.id === rid);
+        if (!r) return;
+        state.region = r;
+        const sy = getSystemsForRegion(r, g).find(x => x.id === sid);
+        if (!sy) return;
+        state.system = sy;
+        const pl = getPlanetsForSystem(sy, r).find(x => x.id === pid);
+        if (pl) enterPlanet(pl);
+      }
+    });
+  }
+
+  // ---------- Resize & Animation Loop ----------
   function resize() {
-    const w = container.clientWidth || 390, h = container.clientHeight || 540;
-    camera.aspect = w / h;
+    const w = container.clientWidth || window.innerWidth || 390;
+    const h = container.clientHeight || 560;
+    camera.aspect = w / Math.max(1, h);
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
   }
-  window.addEventListener("resize", () => { if (running) resize(); });
+  window.addEventListener("resize", resize);
 
-  let running = false, rafId = 0;
-  const fps = { frames: 0, last: performance.now(), value: 0 };
+  let running = false, rafId = 0, fps = 60, frameCount = 0, fpsTime = performance.now(), labelTick = 0;
+
   function animate(now) {
-    if (!running) { rafId = 0; return; }
+    if (!running) return;
     rafId = requestAnimationFrame(animate);
-    if (cam.fly) {
-      const t = Math.min(1, (now - cam.fly.start) / cam.fly.ms);
-      const ease = 1 - Math.pow(1 - t, 3);
-      cam.target.lerpVectors(cam.fly.fromTarget, cam.fly.toTarget, ease);
-      cam.dist = cam.fly.fromDist + (cam.fly.toDist - cam.fly.fromDist) * ease;
-      cam.theta = cam.fly.fromTheta + (cam.fly.toTheta - cam.fly.fromTheta) * ease;
-      cam.phi = cam.fly.fromPhi + (cam.fly.toPhi - cam.fly.fromPhi) * ease;
-      if (t >= 1) cam.fly = null;
-    } else if (pointers.size === 0) {
-      cam.theta += cam.velTheta; cam.phi += cam.velPhi;
-      cam.velTheta *= 0.91; cam.velPhi *= 0.91;
-    }
-    bgGroup.rotation.y += 0.00012;
-    for (const r of state.rotators) r.obj.rotation.y += r.speed;
-    for (const o of state.orbiters) {
-      o.phase += o.speed;
-      o.mesh.position.set(Math.cos(o.phase) * o.radius, 0, Math.sin(o.phase) * o.radius);
-      o.item.pos.copy(o.mesh.position);
-    }
-    updateCameraTransform();
+    stepFlyTween(now);
+    controls.update();
+    state.rotators.forEach(r => { r.obj.rotation.y += r.speed; });
+    state.orbiters.forEach(o => {
+      o.angle += o.speed;
+      o.obj.position.set(Math.cos(o.angle) * o.r, 0, Math.sin(o.angle) * o.r);
+      o.item.pos.copy(o.obj.position);
+    });
     renderer.render(scene, camera);
-    syncLabels();
-    fps.frames++;
-    if (now - fps.last > 1000) { fps.value = Math.round(fps.frames * 1000 / (now - fps.last)); fps.frames = 0; fps.last = now; }
+    if (++labelTick % 2 === 0) syncLabels();
+    frameCount++;
+    if (now - fpsTime >= 1000) {
+      fps = Math.round((frameCount * 1000) / (now - fpsTime));
+      frameCount = 0;
+      fpsTime = now;
+    }
   }
-  function activate() { if (running) { resize(); return; } running = true; resize(); if (!rafId) rafId = requestAnimationFrame(animate); }
-  function deactivate() { running = false; if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } }
+
+  function activate() {
+    if (running) { resize(); return; }
+    running = true;
+    resize();
+    if (!rafId) rafId = requestAnimationFrame(animate);
+  }
+  function deactivate() {
+    running = false;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+  }
   document.addEventListener("visibilitychange", () => {
-    const active = document.getElementById("view-starmap")?.classList.contains("active");
-    if (document.hidden) deactivate(); else if (active) activate();
+    const onMap = (location.hash || "").startsWith("#/starmap");
+    if (document.hidden) deactivate();
+    else if (onMap) activate();
   });
 
+  // Initial Reach build
   resize();
-  buildReachScene();
-  renderBreadcrumbs();
-  { const f = reachFit(); cam.target.copy(f.center); cam.dist = f.dist; }
-  updateCameraTransform();
+  goHome();
 
   window.VASTRALIS_MAP3D = {
-    activate, deactivate, resize, goHome, goUpOneLevel, focusPower, enterGalaxy, enterRegion, enterSystem, enterPlanet,
-    getRegionsForGalaxy, getSystemsForRegion, getPlanetsForSystem, getSectorsForPlanet,
-    getFps: () => fps.value,
-    getState: () => ({ level: state.level, focusedPowerId: state.focusedPowerId, galaxy: state.galaxy?.id, region: state.region?.id, system: state.system?.id, planet: state.planet?.id, dist: cam.dist })
+    activate, deactivate, resize, goHome, goUpOneLevel, focusPower,
+    enterGalaxy, enterRegion, enterSystem, enterPlanet,
+    generators: { getRegionsForGalaxy, getSystemsForRegion, getPlanetsForSystem, getSectorsForPlanet },
+    getFps: () => fps,
+    getState: () => ({
+      level: state.level,
+      focusedPowerId: state.focusedPowerId,
+      political: state.political,
+      galaxy: state.galaxy?.id || null,
+      region: state.region?.id || null,
+      system: state.system?.id || null,
+      planet: state.planet?.id || null,
+      dist: camera.position.distanceTo(controls.target)
+    })
   };
-})();
+
+  if ((location.hash || "").startsWith("#/starmap")) activate();
+}

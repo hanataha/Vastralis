@@ -1288,4 +1288,39 @@ window.VASTRALIS = {
     date: "2027-01-01", tag: "Canon",
     entry: "2027-01-01: hanataha confirmed the Federation holds 2 galaxies. Thalassar Deep is held by the Orrun Compact (with independent ocean-worlds), not the Federation."
   });
+
+  // --- PASS 4: CLEAN 3D SPACING & ART MANIFEST ---
+  const _cleanGalPos = {"solis-aurelia":{"pos":[-8,14,-18],"radius":13.5,"core":"#fff2cc","arm":"#ffb020"},"andaris":{"pos":[-66,22,-46],"radius":12,"core":"#d8fbff","arm":"#00e5ff"},"veridian-spire":{"pos":[-4,4,42],"radius":12.5,"core":"#d6ffe9","arm":"#22e07a"},"null-lattice-rim":{"pos":[56,-10,28],"radius":11.5,"core":"#cffafe","arm":"#00e5ff"},"concordia-major":{"pos":[48,18,-38],"radius":12.5,"core":"#dceeff","arm":"#2f7bff"},"liberon-drift":{"pos":[38,26,-98],"radius":11,"core":"#e0f7ff","arm":"#60a5fa"},"aurelia-march":{"pos":[-28,24,-108],"radius":10.5,"core":"#f1f5f9","arm":"#d6dee8"},"veyra-marches":{"pos":[-92,16,-104],"radius":10,"core":"#f0ffd6","arm":"#a3e635"},"thalassar-deep":{"pos":[102,10,-66],"radius":11,"core":"#ccfbf1","arm":"#00bfa5"},"kharn-deep":{"pos":[104,-2,-8],"radius":10.5,"core":"#ffe0cc","arm":"#b45309"},"null-expanse":{"pos":[106,-18,58],"radius":10.5,"core":"#cffafe","arm":"#00e5ff"},"gilded-expanse":{"pos":[-76,-2,12],"radius":11,"core":"#ffd6f0","arm":"#ff3dbe"},"wildreach-expanse":{"pos":[-106,-14,64],"radius":11,"core":"#fef08a","arm":"#ffe14d"},"howling-drift":{"pos":[-112,-22,122],"radius":10,"core":"#fde68a","arm":"#f59e0b"},"sylvaeth-canopy":{"pos":[-16,-14,106],"radius":11,"core":"#d6ffe9","arm":"#22e07a"},"umbral-veil":{"pos":[-60,-20,98],"radius":11.5,"core":"#f5d0fe","arm":"#a855f7"},"umbral-deep":{"pos":[-66,-26,156],"radius":10,"core":"#e9d5ff","arm":"#a855f7"},"pyre-vyrm":{"pos":[42,-16,94],"radius":12,"core":"#ffe2c6","arm":"#ff2d2d"},"ember-wyrm":{"pos":[92,-24,120],"radius":10.5,"core":"#ffd6cc","arm":"#ff2d2d"},"dawnspire":{"pos":[36,-24,154],"radius":10.5,"core":"#fffbeb","arm":"#fff4c2"}};
+  Object.keys(_cleanGalPos).forEach(id => {
+    if (V.map3d.galaxies[id]) Object.assign(V.map3d.galaxies[id], _cleanGalPos[id]);
+  });
+  const _cleanHazPos = {"the-maw":[-116,-6,14],"graveyard-of-stars":[46,-6,64],"the-silent-gate":[94,-14,92]};
+  (V.map3d.hazards || []).forEach(h => { if (_cleanHazPos[h.id]) h.pos = _cleanHazPos[h.id]; });
+  // AI-generated square space-art WebPs in assets/map/<id>.webp
+  V.map3d.images = {
+    "solis-aurelia": "assets/map/solis-aurelia.webp",
+    "andaris": "assets/map/andaris.webp",
+    "veridian-spire": "assets/map/veridian-spire.webp",
+    "concordia-major": "assets/map/concordia-major.webp",
+    "liberon-drift": "assets/map/liberon-drift.webp",
+    "pyre-vyrm": "assets/map/pyre-vyrm.webp",
+    "wildreach-expanse": "assets/map/wildreach-expanse.webp",
+    "umbral-veil": "assets/map/umbral-veil.webp",
+    "null-lattice-rim": "assets/map/null-lattice-rim.webp",
+    "aurelia-march": "assets/map/aurelia-march.webp",
+    "thalassar-deep": "assets/map/thalassar-deep.webp",
+    "sylvaeth-canopy": "assets/map/sylvaeth-canopy.webp",
+    "ember-wyrm": "assets/map/ember-wyrm.webp",
+    "dawnspire": "assets/map/dawnspire.webp",
+    "kharn-deep": "assets/map/kharn-deep.webp",
+    "umbral-deep": "assets/map/umbral-deep.webp",
+    "null-expanse": "assets/map/null-expanse.webp",
+    "gilded-expanse": "assets/map/gilded-expanse.webp",
+    "howling-drift": "assets/map/howling-drift.webp",
+    "veyra-marches": "assets/map/veyra-marches.webp",
+    "the-maw": "assets/map/the-maw.webp",
+    "graveyard-of-stars": "assets/map/graveyard-of-stars.webp",
+    "the-silent-gate": "assets/map/the-silent-gate.webp",
+    "aurelion": "assets/map/aurelion.webp"
+  };
 })();

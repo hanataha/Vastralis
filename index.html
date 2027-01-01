@@ -124,6 +124,7 @@
             <button type="button" class="hud-btn hud-btn-cyan" id="map-up" title="Return / Zoom out one level">← Return</button>
             <button type="button" class="hud-btn" id="map-home" title="Return to Known Reach top view">⌂ Home</button>
             <button type="button" class="hud-btn" id="map-terr-toggle" title="Toggle Great Power territory overlays">Territories: ON</button>
+            <button type="button" class="hud-btn hud-btn-cyan" id="map-mode-toggle" title="Switch between Political and Natural map">Map: Political</button>
             <button type="button" class="hud-btn" id="map-legend-toggle" title="Power Territory Legend">Legend</button>
             <button type="button" class="hud-btn" id="map-zoom-in" title="Zoom in">+</button>
             <button type="button" class="hud-btn" id="map-zoom-out" title="Zoom out">−</button>
@@ -161,6 +162,7 @@
             <span class="overlay-kicker" id="hud-level-tag">GALAXY</span>
             <button type="button" class="close-x" id="map-hud-close" aria-label="Close inspector">×</button>
           </div>
+          <div id="hud-media" class="hud-media hidden"><img id="hud-img" alt="" loading="lazy" decoding="async" /><div id="hud-img-fallback" class="hud-img-fallback hidden"></div></div>
           <h3 id="hud-title" class="hud-title"></h3>
           <div id="hud-address" class="hud-address"></div>
           <div id="hud-badges" class="badge-row"></div>
@@ -461,9 +463,16 @@
     </div>
   </aside>
 
-  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
   <script src="data.js"></script>
-  <script src="starmap3d.js"></script>
+  <script type="module" src="starmap3d.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
