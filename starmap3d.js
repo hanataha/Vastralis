@@ -360,7 +360,7 @@ function initStarMap() {
 
     // Resolve image URL: direct id match, or if power focused, its capital galaxy image
     const imgs = D.map3d.images || {};
-    let imgUrl = imgs[item.id];
+    let imgUrl = imgs[item.id] || (item.data && item.data.image);
     if (!imgUrl && item.kind === "power" && item.data && item.data.galaxies && item.data.galaxies.length) {
       // Show the power's capital world when it has art, otherwise its first galaxy
       const seat = (D.seats || []).find(x => x.kind === "Capital" && x.name === item.data.name && x.path);
@@ -456,11 +456,13 @@ function initStarMap() {
 
     const d = item.data || {};
     document.getElementById("hud-level-tag").textContent = (item.kind || "OBJECT").toUpperCase() + (d.uncharted ? " // MINOR · PROCEDURAL" : " // CANON REGISTRY");
-    document.getElementById("hud-title").textContent = (item.isCapital ? "👑 " : item.isHazard ? "⚠ " : "") + item.name;
+    document.getElementById("hud-title").textContent = (item.isCapital ? "👑 " : item.isLandmark ? "✦ " : item.isHazard ? "⚠ " : "") + (item.data && item.kind === "landmark" ? item.data.name : item.name);
     renderHudMedia(item);
 
     const addr = [];
-    if (item.kind === "power") {
+    if (item.kind === "landmark" && d.address) {
+      addr.push(d.address);
+    } else if (item.kind === "power") {
       addr.push((d.galaxies || []).map(gid => (D.galaxies.find(g => g.id === gid) || {}).name || gid).join(" · "));
     } else {
       if (state.galaxy && item.kind !== "galaxy") addr.push(state.galaxy.name);
@@ -518,6 +520,13 @@ function initStarMap() {
 
     const old = hudPanel.querySelector(".hud-list");
     if (old) old.remove();
+    if (item.kind === "landmark") {
+      addBtn("Open Landmark Dossier ›", () => { location.hash = "#/landmarks/" + encodeURIComponent(d.id); });
+      if (d.galaxyId) {
+        const g = D.galaxies.find(x => x.id === d.galaxyId);
+        if (g) addBtn("Enter " + g.name + " ›", () => enterGalaxy(g));
+      }
+    }
     if (item.kind === "power") {
       const rows = (d.galaxies || []).map(gid => {
         const g = D.galaxies.find(x => x.id === gid);
@@ -774,6 +783,56 @@ function initStarMap() {
       contentGroup.add(hGrp);
       // Priority 2 so hazards never knock out galaxy labels (priority 3-4)
       state.interactives.push({ id: hz.id, kind: "hazard", name: hz.name, pos, color: hz.color, priority: 2, isHazard: true, data: hz, obj: hGrp });
+    });
+
+    // 5. Landmarks (Wonders, Megastructures & Neutral Academies)
+    const landmarksList = (window.VASTRALIS_LANDMARKS && window.VASTRALIS_LANDMARKS.landmarks) || [];
+    landmarksList.forEach(lm => {
+      const pos = new THREE.Vector3(...lm.pos);
+      const lGrp = new THREE.Group();
+      lGrp.position.copy(pos);
+      const col = new THREE.Color(lm.color || "#7df9ff");
+      const isFeatured = !!lm.featured;
+
+      // Gleaming octahedral beacon diamond
+      const gem = new THREE.Mesh(
+        new THREE.OctahedronGeometry(isFeatured ? 3.2 : 2.1, 0),
+        new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.96 })
+      );
+      lGrp.add(gem);
+      state.rotators.push({ obj: gem, speed: isFeatured ? 0.016 : 0.011 });
+
+      // Crisp orbital beacon ring(s)
+      const ring1 = new THREE.Mesh(
+        new THREE.TorusGeometry(isFeatured ? 5.6 : 3.6, isFeatured ? 0.34 : 0.22, 8, 36),
+        new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.88 })
+      );
+      ring1.rotation.x = Math.PI / 2;
+      lGrp.add(ring1);
+
+      if (isFeatured) {
+        const ring2 = new THREE.Mesh(
+          new THREE.TorusGeometry(7.4, 0.24, 8, 40),
+          new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.72 })
+        );
+        ring2.rotation.x = Math.PI / 3;
+        ring2.rotation.y = Math.PI / 5;
+        lGrp.add(ring2);
+        state.rotators.push({ obj: ring2, speed: -0.008 });
+      }
+
+      contentGroup.add(lGrp);
+      state.interactives.push({
+        id: lm.id,
+        kind: "landmark",
+        name: lm.shortName || lm.name,
+        pos,
+        color: lm.color || "#7df9ff",
+        priority: isFeatured ? 3.5 : 2.6,
+        isLandmark: true,
+        data: lm,
+        obj: lGrp
+      });
     });
 
     applyReachStyle();
@@ -1523,7 +1582,20 @@ function initStarMap() {
   // Deep link from the Place Catalogue: #/starmap/at/<galaxy>/<region>/<system>/<planet>/<sector>
   function openFromHash() {
     const parts = (location.hash || "").replace(/^#\/?/, "").split("/");
-    if (parts[0] !== "starmap" || parts[1] !== "at") return;
+    if (parts[0] !== "starmap") return;
+    if (parts[1] === "landmark" && parts[2]) {
+      const lid = decodeURIComponent(parts[2]);
+      goHome();
+      const lmItem = state.interactives.find(x => x.kind === "landmark" && x.id === lid);
+      if (lmItem) {
+        const p = lmItem.pos;
+        if (typeof flyTo === "function") flyTo(new THREE.Vector3(p.x + 28, p.y + 22, p.z + 36), p);
+        else { controls.target.copy(p); camera.position.set(p.x + 28, p.y + 22, p.z + 36); }
+        openHud(lmItem);
+      }
+      return;
+    }
+    if (parts[1] !== "at") return;
     const ids = parts.slice(2).map(decodeURIComponent);
     const g = D.galaxies.find(x => x.id === ids[0]);
     if (!g) return;
